@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vono</title>
-<meta name="app-build" content="2026-12-04T17-00-00Z">
+<meta name="app-build" content="2026-12-04T18-00-00Z">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -944,6 +944,11 @@
       <div class="welcome-card" id="btn-role-pro" role="button" tabindex="0">
         <span class="wc-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6.2" cy="6.2" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="6.2" cy="17.8" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M8 7.6L20 18.5M8 16.4L20 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span class="wc-t"><b>I'm a Professional</b><span>Barbers, stylists, nail and lash techs, estheticians, makeup artists, massage therapists, and students.</span></span>
+        <svg class="wc-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="welcome-card" id="btn-role-business" role="button" tabindex="0">
+        <span class="wc-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="8" width="17" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8V6.5A2 2 0 0 1 10.5 4.5h3A2 2 0 0 1 15.5 6.5V8" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        <span class="wc-t"><b>I own a shop or business</b><span>Post a job opening for free. No license or plan needed.</span></span>
         <svg class="wc-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <p class="welcome-login">Already have an account? <button type="button" class="link-btn" id="btn-welcome-login">Log in</button></p>
@@ -15335,6 +15340,7 @@ function showRoleScreen(){
 // (name, email, password), step 2 is about their work (role, level, license,
 // booking code). Logging in is always the single email + password screen.
 let authStep = 1;
+let authBizPreset = false; // true when someone came in through "I own a shop or business": the role is already chosen
 let authCodeAuto = '';
 function authIsNew(){
   return document.getElementById('btn-auth-mode-new').classList.contains('active');
@@ -15349,7 +15355,7 @@ function updateAuthFieldVisibility(){
   show('auth-email-field', !step2);
   show('auth-password-field', !step2);
   show('auth-pw-hint', step1);
-  show('auth-title-field', step2);
+  show('auth-title-field', step2 && !authBizPreset);
   show('auth-student-field-field', step2 && title === 'Student');
   show('auth-barber-level-field', step2 && title === 'Barber');
   show('auth-license-field', step2 && title !== 'Student' && title !== BUSINESS_TITLE);
@@ -15371,7 +15377,7 @@ function updateAuthFieldVisibility(){
   document.getElementById('auth-title-h2').textContent = !isNew ? 'Welcome back' : (step2 ? (title === BUSINESS_TITLE ? 'About your business' : 'About your work') : 'Create your account');
   document.getElementById('auth-subhead').textContent = !isNew
     ? 'Log in to your Vono account.'
-    : (step2 ? (title === BUSINESS_TITLE ? 'Free to post. Students and pros see your hiring listing on the Jobs Board.' : 'This is what clients see on your booking page.') : 'Take bookings, track your day, and keep client history in one place.');
+    : (step2 ? (title === BUSINESS_TITLE ? 'Free to post. Students and pros see your hiring listing on the Jobs Board.' : 'This is what clients see on your booking page.') : (authBizPreset ? 'Post a job opening on the Vono Jobs Board. It is free, and no license or plan is needed.' : 'Take bookings, track your day, and keep client history in one place.'));
 }
 function setAuthMode(mode){
   const isNew = mode !== 'returning';
@@ -15450,6 +15456,7 @@ document.getElementById('btn-auth-mode-new').addEventListener('click', ()=> setA
 document.getElementById('btn-auth-mode-returning').addEventListener('click', ()=> setAuthMode('returning'));
 document.getElementById('auth-title').addEventListener('change', updateAuthFieldVisibility);
 function showAuthScreen(forceMode){
+  authBizPreset = false;
   document.getElementById('loading-screen').hidden = true;
   document.getElementById('role-screen').hidden = true;
   document.getElementById('auth-screen').hidden = false;
@@ -15560,8 +15567,16 @@ document.getElementById('btn-role-client').addEventListener('click', ()=>{
 document.getElementById('btn-role-pro').addEventListener('click', ()=>{
   showAuthScreen();
 });
-// The two big cards are div buttons, so Enter / Space should work on them too.
-['btn-role-client','btn-role-pro'].forEach(id=>{
+// "I own a shop or business": straight to sign-up with the Business owner role already chosen.
+function startBusinessSignup(){
+  showAuthScreen('new');
+  authBizPreset = true;
+  document.getElementById('auth-title').value = BUSINESS_TITLE;
+  updateAuthFieldVisibility();
+}
+document.getElementById('btn-role-business').addEventListener('click', startBusinessSignup);
+// The big cards are div buttons, so Enter / Space should work on them too.
+['btn-role-client','btn-role-pro','btn-role-business'].forEach(id=>{
   document.getElementById(id).addEventListener('keydown', (e)=>{
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.currentTarget.click(); }
   });
@@ -16733,6 +16748,17 @@ async function continueBoot(){
         if (ok && !inPasswordRecovery){ enterApp(); return; }
       }
     }catch(e){ console.warn('session check failed', e); }
+  }
+  let signupParam = '';
+  try{ signupParam = new URLSearchParams(window.location.search).get('signup') || ''; }catch(e){}
+  if (signupParam === 'business'){
+    try{
+      const url = new URL(window.location.href);
+      url.searchParams.delete('signup');
+      window.history.replaceState({}, '', url.toString());
+    }catch(e){}
+    startBusinessSignup();
+    return;
   }
   if (savedClientCode){
     window.location.href = 'passport.html';
