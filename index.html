@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vono</title>
-<meta name="app-build" content="2026-11-15T09-00-00Z">
+<meta name="app-build" content="2026-12-04T17-00-00Z">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -339,6 +339,29 @@
   .jobs-pill.hid{ background:#4A2630; color:#F2B6B6; }
   .jobs-banner{ border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint, rgba(217,174,94,.12)); padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
   .jobs-banner.gray{ border-color:var(--line); background:var(--paper); }
+  .jobs-chip.ver{ background:rgba(111,207,151,.14); color:var(--good); border-color:transparent; }
+  .jq-card{ border:1px solid var(--line); border-radius:16px; background:var(--paper); padding:14px; display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .jq-card[hidden]{ display:none; }
+  .jq-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .jq-title{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+  .jq-title b{ font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:16px; }
+  .jq-switch{ position:relative; width:58px; height:34px; border-radius:999px; border:1px solid var(--line); background:var(--surface); cursor:pointer; flex:none; padding:0; }
+  .jq-switch i{ position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:var(--muted); transition:transform .18s, background .18s; }
+  .jq-switch[aria-checked="true"]{ background:rgba(111,207,151,.18); border-color:var(--good); }
+  .jq-switch[aria-checked="true"] i{ transform:translateX(24px); background:var(--good); }
+  .jq-switch:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .jq-switch:disabled{ opacity:.5; cursor:default; }
+  .jq-line{ margin:0; font-size:13px; color:var(--muted); line-height:1.45; }
+  .jq-line b{ color:var(--ink); }
+  .ja-state-row{ display:flex; gap:8px; align-items:flex-end; }
+  .ja-state-row[hidden]{ display:none; }
+  .jq-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .jq-btns .btn{ flex:1 1 130px; padding:10px 8px; font-size:13px; }
+  .jq-stat{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .jq-stat .n{ font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:30px; line-height:1; color:var(--brass); font-variant-numeric:tabular-nums; }
+  .jq-stat .t{ font-size:14px; font-weight:700; }
+  .jobs-trust{ font-size:12.5px; color:var(--muted); line-height:1.5; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--paper); margin:0; }
+  .vf-code{ letter-spacing:.5em; font-size:24px; text-align:center; font-variant-numeric:tabular-nums; }
   .jobs-banner b{ font-size:14px; } .jobs-banner span.m{ font-size:12.5px; color:var(--muted); line-height:1.45; }
   .jobs-msg{ display:flex; flex-direction:column; gap:7px; border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 14px; }
   .jobs-msg-top{ display:flex; align-items:center; gap:8px; }
@@ -1013,6 +1036,7 @@
           <option value="Massage Therapist">Massage Therapist</option>
           <option value="Esthetician">Esthetician</option>
           <option value="MUA">MUA</option>
+          <option value="Business owner">Business owner (post a job)</option>
         </select>
       </div>
       <div class="field" id="auth-barber-level-field" style="display:none;">
@@ -1039,6 +1063,17 @@
       <div class="field" id="auth-license-field">
         <label>License number <span style="text-transform:none; font-weight:600;">(if licensed)</span></label>
         <div class="input-row"><input id="auth-license" type="text" placeholder="e.g. BB-123456" autocomplete="off"></div>
+      </div>
+      <div id="auth-business-fields" style="display:none; flex-direction:column; gap:14px;">
+        <div class="field">
+          <label for="auth-business-name">Business name</label>
+          <div class="input-row"><input id="auth-business-name" type="text" placeholder="e.g. Fade Factory Barbershop" autocomplete="organization"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:1;"><label for="auth-business-city">City</label><div class="input-row"><input id="auth-business-city" type="text" placeholder="City" autocomplete="address-level2"></div></div>
+          <div class="field" style="width:76px;"><label for="auth-business-state">State</label><div class="input-row"><input id="auth-business-state" type="text" maxlength="2" style="text-transform:uppercase;" placeholder="ST" autocomplete="address-level1"></div></div>
+        </div>
+        <p class="foot-note-small" style="margin:0;">Free. No license, plan or payment needed. This account posts hiring listings for students and pros to see. We email you a 6-digit code to confirm your email, so students know you're real.</p>
       </div>
       <div class="field" id="auth-code-field">
         <label>Public booking code</label>
@@ -2894,9 +2929,19 @@
       <!-- ============ JOBS BOARD ============ -->
       <section class="tab-pane" data-tab="jobs" id="tab-jobs">
         <div class="tab-head">
-          <p class="eyebrow-mini">Looking &amp; hiring</p>
+          <p class="eyebrow-mini" id="jobs-eyebrow">Looking &amp; hiring</p>
           <h2>Jobs Board</h2>
         </div>
+        <div class="jq-card" id="jobs-quick" hidden>
+          <div class="jq-top">
+            <div class="jq-title"><b>Hiring</b><span class="jobs-pill" id="jq-pill">Off</span><span class="jobs-pill" id="jq-ver" hidden></span></div>
+            <button type="button" class="jq-switch" id="jq-switch" role="switch" aria-checked="false" aria-label="Hiring on or off"><i></i></button>
+          </div>
+          <p class="jq-line" id="jq-line"></p>
+          <div class="jq-btns" id="jq-btns"></div>
+          <p class="foot-note-small" id="jq-note" role="status" aria-live="polite" style="margin:0;" hidden></p>
+        </div>
+        <div class="jq-card" id="jobs-owner-stats" hidden></div>
         <div class="mode-toggle" id="jobs-mode-toggle">
           <button type="button" class="mode-btn active" data-jobs-mode="browse">Browse</button>
           <button type="button" class="mode-btn" data-jobs-mode="mine">My Listings</button>
@@ -2922,6 +2967,18 @@
             <div class="jobs-empty-box" id="jobs-browse-empty" style="display:none;"></div>
             <div class="jobs-widen" id="jobs-browse-widen" hidden></div>
             <p class="foot-note-small" id="jobs-browse-count" style="margin:0; text-align:center;"></p>
+            <div class="jq-card" id="jobs-alert-card" hidden style="margin-bottom:0;">
+              <div class="jq-top">
+                <div class="jq-title"><b>Hiring alerts</b><span class="jobs-pill" id="ja-pill">Off</span></div>
+                <button type="button" class="jq-switch" id="ja-switch" role="switch" aria-checked="false" aria-label="Hiring alerts on or off"><i></i></button>
+              </div>
+              <p class="jq-line" id="ja-line">Get a notification when a shop in your state posts a hiring listing.</p>
+              <div id="ja-state-row" class="ja-state-row" hidden>
+                <div class="field" style="width:96px;"><label for="ja-state">State</label><div class="input-row"><input id="ja-state" type="text" maxlength="2" style="text-transform:uppercase;" placeholder="ST"></div></div>
+                <button type="button" class="btn btn-primary" id="ja-state-go" style="flex:1;">Turn on alerts</button>
+              </div>
+              <p class="foot-note-small" id="ja-note" role="status" aria-live="polite" style="margin:0;" hidden></p>
+            </div>
           </div>
           <div class="screen-body" data-screen="detail" id="jobs-detail-screen">
             <div class="walk-header">
@@ -3011,7 +3068,7 @@
               <div>
                 <p class="eyebrow-mini">For shop owners</p>
                 <h2 style="font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:17px; margin:4px 0 6px;">I'm Hiring</h2>
-                <p class="screen-sub">Turn this on to let job-seekers find your shop's listing and message you.</p>
+                <p class="screen-sub">Turn this on to let job-seekers find your shop's listing and message you. Posting is free.</p>
               </div>
               <label class="check-row">
                 <input type="checkbox" id="jobs-hiring-toggle">
@@ -3475,6 +3532,17 @@
     <button class="lightbox-nav lightbox-next" id="btn-lightbox-next" type="button" aria-label="Next photo" hidden>&rarr;</button>
     <div class="lightbox-counter" id="lightbox-counter" hidden></div>
   </div>
+  <div id="vf-sheet" class="sheet-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vf-title">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head"><h3 id="vf-title">Confirm your email</h3><button type="button" class="link-btn" id="vf-close">Close</button></div>
+      <p class="screen-sub" style="margin:0;">We emailed a 6-digit code to the address you signed up with. Enter it here. Students see an "Email verified" mark on your listing.</p>
+      <div class="field"><label for="vf-code">6-digit code</label><div class="input-row"><input id="vf-code" class="vf-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></div></div>
+      <button type="button" class="btn btn-primary" id="vf-submit">Confirm</button>
+      <button type="button" class="btn btn-outline" id="vf-resend">Send a new code</button>
+      <p class="foot-note-small" id="vf-note" role="status" aria-live="polite" style="margin:0;">&nbsp;</p>
+    </div>
+  </div>
   <div id="del-sheet" class="sheet-overlay" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="del-title">
       <div class="sheet-grab"></div>
@@ -3827,6 +3895,9 @@ function currentCraft(){
   return CRAFTS.includes(profile.title) ? profile.title : '';
 }
 function isStudent(){ return !!profile && profile.title === 'Student'; }
+// A free account that can only post hiring listings (no booking, no browsing the Looking list).
+const BUSINESS_TITLE = 'Business owner';
+function isBusiness(){ return !!profile && profile.title === BUSINESS_TITLE; }
 function displayTitle(){
   if (!profile) return 'Student';
   if (profile.title === 'Barber' && profile.barberLevel) return profile.barberLevel;
@@ -3994,6 +4065,7 @@ async function persistProfile(fields){
   if (fields.licenseRemindDays !== undefined) row.license_remind_days = fields.licenseRemindDays;
   if (fields.timezone !== undefined) row.timezone = fields.timezone;
   if (fields.examPrep !== undefined) row.exam_prep = fields.examPrep;
+  if (fields.jobAlertState !== undefined) row.job_alert_state = fields.jobAlertState;
   try{
     const { data, error } = await supabaseClient.from('profiles').update(row).eq('code', profileCode).select();
     if (error) throw error;
@@ -4420,6 +4492,7 @@ document.addEventListener('click', (e)=>{
 function showTab(name){
   window.__lookupFromHome = false;
   window.__activeScanStoppers.forEach(fn => { try{ fn(); }catch(e){} });
+  if (isBusiness()) name = 'jobs'; // a Business owner only has the Jobs tab
   if (!isStudent() && (name === 'pace' || name === 'ledger' || name === 'shome')) name = 'home';
   if (isStudent() && name === 'shome') name = 'home';
   if (isStudent() && (name === 'booking' || name === 'business')) name = 'coach';
@@ -5692,6 +5765,13 @@ function applyRoleVisibility(){
   const consultClientAttachCard = document.getElementById('consult-client-attach-card');
   if (clientAttachCard) clientAttachCard.style.display = show ? 'none' : '';
   if (consultClientAttachCard) consultClientAttachCard.style.display = show ? 'none' : '';
+  // Business owners see only the Jobs tab; everyone else gets the other tabs back.
+  const biz = isBusiness();
+  document.querySelectorAll('.tabbar .tab-btn').forEach(b=>{
+    if (biz) b.style.display = (b.dataset.tabbtn === 'jobs') ? '' : 'none';
+    else if (['consult','coach','jobs'].includes(b.dataset.tabbtn)) b.style.display = '';
+  });
+  if (tabbarEl) tabbarEl.classList.toggle('role-business', biz);
   renderPlanStatus();
 }
 /* =========================================================
@@ -7581,6 +7661,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
 
   // ---- sub-mode (Browse / My Listings / Messages) ----
   function showJobsMode(mode){
+    if (isBusiness() && mode === 'browse') mode = 'mine'; // a Business owner posts and replies; there is no browsing
     root.querySelectorAll('.jobs-pane').forEach(p=> p.classList.toggle('show', p.dataset.jobs===mode));
     root.querySelectorAll('#jobs-mode-toggle .mode-btn').forEach(b=> b.classList.toggle('active', b.dataset.jobsMode===mode));
     if (mode === 'browse'){ showScreen('dashboard'); searchListings(); }
@@ -7715,7 +7796,9 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     if (city) rows = rows.filter(r => (r.city||'').trim().toLowerCase() === city);
     if (state.length === 2) rows = rows.filter(r => (r.state||'').trim().toLowerCase() === state);
     if (specialty) rows = rows.filter(r => browseType === 'looking' ? r.specialty === specialty : hiringMatchesField(r, specialty));
+    if (browseType === 'hiring' && rows.length){ await markVerified(rows); if (myToken !== browseToken) return; }
     browseResults = rows;
+    updateAlertCard();
     renderBrowseList(rows, { city, state, specialty, label });
   }
   let browseToken = 0;
@@ -7729,7 +7812,10 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
       listEl.innerHTML = '';
       const what = ctx.specialty ? (ctx.specialty + ' listings') : (browseType === 'looking' ? 'people looking' : 'shops hiring');
       const where = ctx.label !== 'everywhere' ? (' in ' + escapeHtml(ctx.label)) : '';
-      emptyEl.innerHTML = `<b>No ${escapeHtml(what)}${where} yet</b>${ctx.label !== 'everywhere' ? 'Try a wider search.' : 'Check back soon.'}`;
+      const tail = browseType === 'hiring'
+        ? ((ctx.label !== 'everywhere' ? 'Try a wider search. ' : '') + 'Know a shop that is hiring? Tell them listings are free to post on Vono.')
+        : (ctx.label !== 'everywhere' ? 'Try a wider search.' : 'Check back soon.');
+      emptyEl.innerHTML = `<b>No ${escapeHtml(what)}${where} yet</b>${tail}`;
       emptyEl.style.display = 'block';
       // never a dead end: one tap widens the search
       const btns = [];
@@ -7772,7 +7858,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
       return `<div class="jobs-listing-card" data-jobs-idx="${idx}">
         <strong>${escapeHtml(r.business_name || 'Hiring')}</strong>
         <span class="screen-sub" style="margin:0;">${sub}</span>
-        ${chips ? `<div class="jobs-chips">${chips}</div>` : ''}
+        ${(chips || r._verified) ? `<div class="jobs-chips">${r._verified ? VERIFIED_CHIP : ''}${chips}</div>` : ''}
       </div>`;
     }).join('');
   }
@@ -7959,7 +8045,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     const fullAddress = [listing.address, listing.city, listing.state].map(x => x ? escapeHtml(x) : '').filter(Boolean).join(', ');
     const link = listing.website ? sanitizeSocialUrl(listing.website) : null;
     const cnt = listing.hiring_count ? (escapeHtml(String(listing.hiring_count)) + ' position' + (Number(listing.hiring_count) === 1 ? '' : 's')) : '';
-    const chips = (listing.specialty ? `<span class="jobs-chip field">${escapeHtml(listing.specialty)}</span>` : '')
+    const chips = (listing._verified ? VERIFIED_CHIP : '') + (listing.specialty ? `<span class="jobs-chip field">${escapeHtml(listing.specialty)}</span>` : '')
       + (POSITION_LABELS[listing.position_type] ? `<span class="jobs-chip">${escapeHtml(POSITION_LABELS[listing.position_type])}</span>` : '')
       + (cnt ? `<span class="jobs-chip">${cnt}</span>` : '');
     const lbl = 'font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);';
@@ -7982,7 +8068,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     if (listing.type === 'looking'){
       body.innerHTML = renderLookingDetailHtml(listing);
     } else {
-      body.innerHTML = renderHiringDetailHtml(listing);
+      body.innerHTML = renderHiringDetailHtml(listing) + hiringTrustHtml(listing);
     }
     const msgBox = root.querySelector('#jobs-message-box');
     msgBox.style.display = (listing.profile_code !== profileCode) ? 'flex' : 'none';
@@ -8066,6 +8152,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
       position_type: hiringPosType,
       description: root.querySelector('#jobs-hiring-desc').value.trim()
     };
+    previewListing._verified = !!(isBusiness() && profile.businessVerified);
     document.getElementById('jobs-preview-lead').textContent = 'This is how job-seekers see your listing';
     document.getElementById('jobs-looking-preview-body').innerHTML = renderHiringDetailHtml(previewListing);
     document.getElementById('jobs-looking-preview-panel').style.display = 'block';
@@ -8163,6 +8250,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   function renderMineCards(){
     const lookEl = root.querySelector('#jobs-sum-looking'), hireEl = root.querySelector('#jobs-sum-hiring');
     lookEl.innerHTML = sumCardHtml('looking', myLooking);
+    lookEl.style.display = isBusiness() ? 'none' : '';
     hireEl.style.display = isStudent() ? 'none' : 'flex';
     hireEl.innerHTML = sumCardHtml('hiring', myHiring);
     // "Still hiring?" at 60 days, and a Show it again when it has come off the board
@@ -8375,16 +8463,25 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     // The two newer columns are only sent when they are in use, so saving still works before the database update.
     if (hiringPosType || desc || hiringHadExtras){ row.position_type = hiringPosType || null; row.description = desc || null; }
     if (myHiring && 'updated_at' in myHiring) row.updated_at = new Date().toISOString(); // saving counts as an update
+    if (myHiring && 'last_confirmed_at' in myHiring && active) row.last_confirmed_at = new Date().toISOString(); // saving with hiring on counts as "still hiring"
+    let needVerify = false;
+    if (active && isBusiness() && profile.businessVerifyKnown && !profile.businessVerified){ row.active = false; needVerify = true; }
     try{
       const { error } = await supabaseClient.from('job_listings').upsert(row, { onConflict: 'id' });
       if (error) throw error;
       myHiring = Object.assign({}, myHiring || {}, row);
       if (row.specialty){ hiringOldRole = ''; root.querySelector('#jobs-hiring-oldrole').hidden = true; }
       if ('position_type' in row) hiringHadExtras = true;
-      noteEl.textContent = active ? 'Saved. Your listing is visible in Jobs Board searches.' : 'Saved. Your listing is hidden.';
+      noteEl.textContent = needVerify ? 'Saved. Confirm your email to turn it on.' : (active ? 'Saved. Your listing is visible in Jobs Board searches.' : 'Saved. Your listing is hidden.');
+      await refetchHiring();
+      renderQuick();
+      if (needVerify) openVerify(false);
     }catch(e){
       console.warn('save hiring listing failed', e);
-      noteEl.textContent = "Couldn't save: " + hiringFriendlyError(e) + " Try again.";
+      const m = (e && e.message) || '';
+      if (/VERIFY_EMAIL/.test(m)){ noteEl.textContent = 'Confirm your email first, then tap Save again.'; openVerify(false); }
+      else if (/HELD/.test(m)){ noteEl.textContent = 'Vono turned this listing off. Email vonosupport@gmail.com to ask about it.'; }
+      else noteEl.textContent = "Couldn't save: " + hiringFriendlyError(e) + " Try again.";
     }
   });
 
@@ -8491,14 +8588,394 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     }catch(e){}
   }
 
+  /* ---------------------------------------------------------
+     Hiring switch card (every account except students), email
+     confirmation for Business owners, student count, alerts,
+     and reporting a listing.
+     --------------------------------------------------------- */
+  const qs = sel => root.querySelector(sel);
+  const VERIFIED_CHIP = '<span class="jobs-chip ver">&#10003; Email verified</span>';
+  const STALE_WARN_DAYS = 23, STALE_PAUSE_DAYS = 30;
+  const FIELD_NOUN = { 'Barber':'barbering', 'Cosmetologist':'cosmetology', 'Nail Tech':'nail', 'Braider':'braiding', 'Massage Therapist':'massage', 'Esthetician':'esthetics', 'MUA':'makeup', 'Other':'other fields' };
+  let armedFilled = false, armedFilledTimer = null, codeSentAt = 0;
+
+  async function markVerified(rows){
+    const codes = [...new Set(rows.map(r=> r.profile_code).filter(Boolean))];
+    if (!codes.length) return;
+    try{
+      const { data, error } = await supabaseClient.from('profiles').select('code,business_verified_at').in('code', codes);
+      if (error) throw error;
+      const ok = new Set((data || []).filter(p=> p.business_verified_at).map(p=> p.code));
+      rows.forEach(r=>{ r._verified = ok.has(r.profile_code); });
+    }catch(e){ /* before the database update there is no such column, so no mark is shown */ }
+  }
+
+  function hiringTrustHtml(listing){
+    let h = '<p class="jobs-trust">Vono does not check businesses. Ask about licensing and pay before you accept, and meet in a public place first. Report anything that feels wrong.</p>';
+    if (listing && listing.id && listing.profile_code !== profileCode){
+      const reasons = ['Not a real business', 'Asks for money or personal details', 'Unsafe or illegal', 'Something else'];
+      h += '<button type="button" class="link-btn" id="jobs-report-open" style="align-self:center; padding:4px 0;">Report this listing</button>'
+        + '<div class="jobs-report" id="jobs-report-box" hidden><strong style="font-size:14px;">Report this listing</strong><span class="jobs-msg-meta">What is wrong with it?</span>'
+        + reasons.map(r=> `<label><input type="radio" name="jobs-report-reason" value="${escapeHtml(r)}"> ${escapeHtml(r)}</label>`).join('')
+        + '<button type="button" class="btn btn-primary" id="jobs-report-send">Send report</button><button type="button" class="btn btn-outline" id="jobs-report-cancel">Cancel</button>'
+        + '<span class="jobs-msg-meta">Vono reviews every report. The business is not told who sent it.</span></div>'
+        + '<p class="foot-note-small" id="jobs-report-note" style="margin:0; text-align:center;" hidden></p>';
+    }
+    return h;
+  }
+  root.querySelector('#jobs-detail-body').addEventListener('click', async e=>{
+    const t = e.target.closest('button');
+    if (!t) return;
+    const box = qs('#jobs-report-box'), note = qs('#jobs-report-note');
+    if (t.id === 'jobs-report-open'){ if (box) box.hidden = false; t.hidden = true; return; }
+    if (t.id === 'jobs-report-cancel'){ if (box) box.hidden = true; const o = qs('#jobs-report-open'); if (o) o.hidden = false; return; }
+    if (t.id === 'jobs-report-send'){
+      const picked = box && box.querySelector('input[type="radio"]:checked');
+      if (!picked){ note.hidden = false; note.textContent = 'Pick what is wrong first.'; return; }
+      if (!dbAvailable || !detailListing || !profileCode){ note.hidden = false; note.textContent = "Not connected right now. The report wasn't sent."; return; }
+      t.disabled = true;
+      try{
+        const { error } = await supabaseClient.from('job_listing_reports').insert({ listing_id: detailListing.id, reporter_code: profileCode, reason: picked.value });
+        if (error) throw error;
+        box.hidden = true; note.hidden = false; note.textContent = 'Thanks. Vono will look at this listing.';
+      }catch(err){
+        console.warn('report listing failed', err);
+        const m = (err && err.message) || '';
+        note.hidden = false;
+        note.textContent = /job_listing_reports|relation|schema cache/i.test(m) ? 'Reporting needs a one-time database update first.' : ("Couldn't send the report: " + (m || 'try again.'));
+        t.disabled = false;
+      }
+    }
+  });
+
+  // ---- the switch card ----
+  function hiringReady(r){ return !!(r && (r.specialty || r.hiring_role)); }
+  function confirmedDays(r){
+    const t = new Date((r && (r.last_confirmed_at || r.updated_at)) || '').getTime();
+    if (!isFinite(t)) return null;
+    return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+  }
+  function quickState(){
+    const r = myHiring;
+    if (!r) return { k:'off', pill:'Off', cls:'' };
+    if (r.admin_hold || r.paused_reason === 'removed') return { k:'removed', pill:'Turned off by Vono', cls:'hid' };
+    if (r.active){
+      const d = confirmedDays(r);
+      if (d != null && d >= STALE_WARN_DAYS) return { k:'stale-soon', pill:'Visible', cls:'on', days:d };
+      return { k:'on', pill:'Visible', cls:'on' };
+    }
+    if (r.paused_reason === 'stale') return { k:'paused', pill:'Paused', cls:'' };
+    if (r.paused_reason === 'filled') return { k:'filled', pill:'Filled', cls:'' };
+    return { k:'off', pill:'Off', cls:'' };
+  }
+  function quickNote(msg){
+    const el = qs('#jq-note');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function renderQuick(){
+    const card = qs('#jobs-quick');
+    if (!profile || isStudent()){ card.hidden = true; return; }
+    card.hidden = false;
+    const r = myHiring, st = quickState(), biz = isBusiness();
+    const needVerify = biz && profile.businessVerifyKnown && !profile.businessVerified;
+    const pill = qs('#jq-pill');
+    pill.textContent = st.pill;
+    pill.className = 'jobs-pill' + (st.cls ? ' ' + st.cls : '');
+    const sw = qs('#jq-switch');
+    sw.setAttribute('aria-checked', (r && r.active) ? 'true' : 'false');
+    sw.disabled = st.k === 'removed';
+    const ver = qs('#jq-ver');
+    if (biz && profile.businessVerifyKnown){
+      ver.hidden = false;
+      ver.innerHTML = profile.businessVerified ? '&#10003; Email verified' : 'Email not verified';
+      ver.className = 'jobs-pill' + (profile.businessVerified ? ' on' : '');
+    } else { ver.hidden = true; }
+    const where = r ? [r.business_name, [r.city, r.state].filter(Boolean).join(', ')].filter(Boolean).map(escapeHtml).join(' &middot; ') : '';
+    let line;
+    if (st.k === 'removed') line = 'Vono turned this listing off. Email <b>vonosupport@gmail.com</b> to ask about it.';
+    else if (needVerify) line = 'Confirm your email to go live. Students see an Email verified mark on your listing.';
+    else if (st.k === 'stale-soon'){ const left = Math.max(1, STALE_PAUSE_DAYS - st.days); line = '<b>Still hiring?</b> Your listing pauses in ' + left + ' day' + (left === 1 ? '' : 's') + ' unless you confirm.'; }
+    else if (st.k === 'paused') line = '<b>Paused.</b> It has been 30 days since you last confirmed. Still hiring? Turn it back on.';
+    else if (st.k === 'filled') line = 'Marked as filled. Turn it on again when you have another opening.';
+    else if (st.k === 'on') line = (where ? where + '. ' : '') + 'Students and pros can see your listing and message you.';
+    else line = biz ? 'Turn this on to show your opening on the Vono Jobs Board. It is free.' : "Turn this on when your shop is hiring. It is free, and it fills in from your shop details.";
+    qs('#jq-line').innerHTML = line;
+    const b = [];
+    if (needVerify) b.push(['verify', 'Confirm email', 'btn-primary']);
+    if (st.k === 'stale-soon') b.push(['confirm', 'Yes, still hiring', 'btn-primary']);
+    if (st.k === 'paused') b.push(['on', 'Yes, turn it back on', 'btn-primary']);
+    if (st.k === 'filled') b.push(['on', 'Hire again', 'btn-primary']);
+    if (r && r.active && st.k !== 'removed') b.push(['filled', armedFilled ? 'Tap again to confirm' : 'Position filled', 'btn-outline']);
+    if (st.k !== 'removed') b.push(['edit', hiringReady(r) ? 'Edit details' : 'Set up listing', 'btn-outline']);
+    qs('#jq-btns').innerHTML = b.map(x=> `<button type="button" class="btn ${x[2]}" data-jq="${x[0]}">${x[1]}</button>`).join('');
+  }
+  async function refetchHiring(){
+    if (!dbAvailable || !profileCode) return;
+    try{
+      const { data } = await supabaseClient.from('job_listings').select('*').eq('id', jobsListingId('hiring')).maybeSingle();
+      myHiring = data || null;
+    }catch(e){}
+  }
+  async function loadQuick(){
+    if (!profile || isStudent()){ renderQuick(); loadStudentCount(); return; }
+    await refetchHiring();
+    renderQuick();
+    loadStudentCount();
+  }
+  async function patchHiring(patch, okMsg){
+    quickNote('');
+    if (!dbAvailable || !myHiring){ quickNote("Not connected right now. This wasn't saved."); return false; }
+    qs('#jq-switch').disabled = true;
+    try{
+      const { error } = await supabaseClient.from('job_listings').update(patch).eq('id', myHiring.id);
+      if (error) throw error;
+      await refetchHiring();
+      renderQuick();
+      quickNote(okMsg || '');
+      return true;
+    }catch(e){
+      console.warn('hiring update failed', e);
+      renderQuick();
+      const m = (e && e.message) || '';
+      if (/VERIFY_EMAIL/.test(m)){ quickNote('Confirm your email first.'); openVerify(false); }
+      else if (/HELD/.test(m)) quickNote('Vono turned this listing off. Email vonosupport@gmail.com to ask about it.');
+      else quickNote("Couldn't update that: " + (m || 'try again.'));
+      return false;
+    }
+  }
+  async function openHiringForm(turnOn){
+    root.querySelectorAll('.jobs-pane').forEach(p=> p.classList.toggle('show', p.dataset.jobs === 'mine'));
+    root.querySelectorAll('#jobs-mode-toggle .mode-btn').forEach(bt=> bt.classList.toggle('active', bt.dataset.jobsMode === 'mine'));
+    await loadMyListings();
+    showMineScreen('hiring');
+    if (turnOn){
+      const tg = qs('#jobs-hiring-toggle');
+      if (tg && !tg.checked){ tg.checked = true; tg.dispatchEvent(new Event('change')); }
+      qs('#jobs-hiring-save-note').textContent = 'Choose who you are hiring, then tap Save to go live.';
+    }
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+  async function setHiring(on){
+    quickNote('');
+    if (!dbAvailable || !profileCode){ quickNote("Not connected right now. This wasn't saved."); return; }
+    if (on && isBusiness() && profile.businessVerifyKnown && !profile.businessVerified){ openVerify(false); return; }
+    if (on && !hiringReady(myHiring)){ await openHiringForm(true); return; }
+    if (!myHiring) return;
+    const patch = { active: on };
+    if ('paused_reason' in myHiring) patch.paused_reason = null;
+    if ('updated_at' in myHiring) patch.updated_at = new Date().toISOString();
+    await patchHiring(patch, on ? 'Hiring is on. Your listing is visible on the Jobs Board.' : 'Hiring is off. Your listing is hidden.');
+  }
+  async function confirmStill(){
+    const r = myHiring;
+    if (!r) return;
+    const now = new Date().toISOString();
+    const patch = {};
+    if ('last_confirmed_at' in r) patch.last_confirmed_at = now;
+    if ('updated_at' in r) patch.updated_at = now;
+    if (!Object.keys(patch).length){ quickNote('Done.'); return; }
+    await patchHiring(patch, 'Thanks. Your listing stays up for another 30 days.');
+  }
+  async function markFilled(){
+    if (!armedFilled){
+      armedFilled = true; renderQuick();
+      clearTimeout(armedFilledTimer);
+      armedFilledTimer = setTimeout(()=>{ armedFilled = false; renderQuick(); }, 4000);
+      return;
+    }
+    armedFilled = false; clearTimeout(armedFilledTimer);
+    const r = myHiring;
+    if (!r) return;
+    const patch = { active: false };
+    if ('paused_reason' in r) patch.paused_reason = 'filled';
+    if ('updated_at' in r) patch.updated_at = new Date().toISOString();
+    await patchHiring(patch, 'Marked as filled. Your listing is off the board.');
+  }
+  qs('#jq-switch').addEventListener('click', ()=> setHiring(!(myHiring && myHiring.active)));
+  qs('#jq-btns').addEventListener('click', e=>{
+    const bt = e.target.closest('button[data-jq]');
+    if (!bt) return;
+    const k = bt.dataset.jq;
+    if (k === 'verify') openVerify(false);
+    else if (k === 'confirm') confirmStill();
+    else if (k === 'on') setHiring(true);
+    else if (k === 'edit') openHiringForm(false);
+    else if (k === 'filled') markFilled();
+  });
+
+  // ---- email confirmation (Business owners only) ----
+  const vfSheet = document.getElementById('vf-sheet');
+  function vfNote(t){ document.getElementById('vf-note').textContent = t || ' '; }
+  function closeVerify(){ vfSheet.hidden = true; }
+  function openVerify(forceSend){
+    vfSheet.hidden = false;
+    document.getElementById('vf-code').value = '';
+    vfNote(' ');
+    if (forceSend || Date.now() - codeSentAt > 10 * 60 * 1000) sendCode();
+    setTimeout(()=>{ try{ document.getElementById('vf-code').focus(); }catch(e){} }, 120);
+  }
+  async function sendCode(){
+    if (!dbAvailable){ vfNote('Not connected right now. Try again later.'); return; }
+    const btn = document.getElementById('vf-resend');
+    btn.disabled = true;
+    vfNote('Sending your code...');
+    try{
+      const { data, error } = await supabaseClient.functions.invoke('business-verify', { body: {} });
+      if (error){
+        let msg = '';
+        try{ const j = await error.context.json(); msg = (j && j.error) || ''; }catch(e){}
+        throw new Error(msg || "We couldn't send the code. Try again in a minute.");
+      }
+      if (data && data.already){ profile.businessVerified = true; closeVerify(); renderQuick(); return; }
+      if (data && data.ok === false) throw new Error(data.error || "We couldn't send the code.");
+      codeSentAt = Date.now();
+      vfNote('Code sent. Check your inbox and spam folder. It lasts 15 minutes.');
+    }catch(e){
+      vfNote((e && e.message) || "We couldn't send the code.");
+    }finally{ btn.disabled = false; }
+  }
+  async function submitCode(){
+    const code = document.getElementById('vf-code').value.replace(/\D/g, '');
+    if (code.length !== 6){ vfNote('Enter all 6 digits.'); return; }
+    const btn = document.getElementById('vf-submit');
+    btn.disabled = true;
+    vfNote('Checking...');
+    try{
+      const { data, error } = await supabaseClient.rpc('verify_business_email', { p_code: code });
+      if (error) throw error;
+      if (data === 'ok'){
+        profile.businessVerified = true; profile.businessVerifyKnown = true;
+        closeVerify();
+        showToast('Email verified');
+        await refetchHiring();
+        if (hiringReady(myHiring)) await setHiring(true);
+        else { renderQuick(); await openHiringForm(true); }
+        return;
+      }
+      vfNote(data === 'wrong' ? "That code isn't right. Check it and try again."
+        : data === 'expired' ? 'That code expired. Tap Send a new code.'
+        : data === 'locked' ? 'Too many tries. Tap Send a new code.'
+        : data === 'none' ? 'Tap Send a new code first.'
+        : "Couldn't confirm that. Try again.");
+    }catch(e){
+      console.warn('verify failed', e);
+      vfNote("Couldn't confirm that: " + ((e && e.message) || 'try again.'));
+    }finally{ btn.disabled = false; }
+  }
+  document.getElementById('vf-submit').addEventListener('click', submitCode);
+  document.getElementById('vf-resend').addEventListener('click', sendCode);
+  document.getElementById('vf-close').addEventListener('click', closeVerify);
+  document.getElementById('vf-code').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); submitCode(); } });
+  vfSheet.addEventListener('click', e=>{ if (e.target === vfSheet) closeVerify(); });
+
+  // ---- student count for Business owners ----
+  async function loadStudentCount(){
+    const el = qs('#jobs-owner-stats');
+    if (!isBusiness() || !dbAvailable){ el.hidden = true; return; }
+    try{
+      const { data, error } = await supabaseClient.rpc('student_account_counts');
+      if (error || !data || !data.total){ el.hidden = true; return; }
+      const by = Object.entries(data.by_field || {}).sort((a, b)=> b[1] - a[1]).slice(0, 3);
+      const parts = by.map(x=> '<b>' + Number(x[1]) + '</b> in ' + escapeHtml(FIELD_NOUN[x[0]] || String(x[0]).toLowerCase()));
+      el.innerHTML = '<p class="eyebrow-mini" style="margin:0;">Students on Vono</p>'
+        + '<div class="jq-stat"><span class="n">' + Number(data.total) + '</span><span class="t">student accounts on Vono</span></div>'
+        + (parts.length ? '<p class="jq-line">' + parts.join(' &middot; ') + '</p>' : '')
+        + '<p class="jq-line">Numbers only. Student names stay private. Post your opening so they can find it.</p>';
+      el.hidden = false;
+    }catch(e){ el.hidden = true; }
+  }
+
+  // ---- new-listing alerts ("a shop in my state is hiring") ----
+  function alertNote(msg){
+    const el = qs('#ja-note');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function alertStateDefault(){
+    const a = String((profile && profile.shopState) || '').trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(a)) return a;
+    const w = parseWhere(browseWhere).state;
+    return /^[A-Z]{2}$/.test(w) ? w : '';
+  }
+  function updateAlertCard(){
+    const card = qs('#jobs-alert-card');
+    if (!card) return;
+    if (!profile || isBusiness() || browseType !== 'hiring'){ card.hidden = true; return; }
+    card.hidden = false;
+    const st = profile.jobAlertState || '';
+    const on = !!st;
+    qs('#ja-switch').setAttribute('aria-checked', on ? 'true' : 'false');
+    const pill = qs('#ja-pill');
+    pill.textContent = on ? 'On: ' + st : 'Off';
+    pill.className = 'jobs-pill' + (on ? ' on' : '');
+    qs('#ja-line').textContent = on ? 'You will get a notification when a shop in ' + st + ' posts a hiring listing.' : 'Get a notification when a shop in your state posts a hiring listing.';
+    if (on) qs('#ja-state-row').hidden = true;
+  }
+  async function setAlert(st){
+    alertNote('');
+    const prev = profile.jobAlertState || '';
+    profile.jobAlertState = st;
+    const res = await persistProfile({ jobAlertState: st });
+    if (!res.ok){
+      profile.jobAlertState = prev;
+      alertNote(/job_alert_state|schema cache|column/i.test(res.message || '') ? 'Alerts need a one-time database update first.' : ("Couldn't save: " + (res.message || 'try again.')));
+      updateAlertCard();
+      return;
+    }
+    qs('#ja-state-row').hidden = true;
+    updateAlertCard();
+    if (!st){ alertNote('Alerts are off.'); return; }
+    // alerts arrive as push notifications, so this device needs them turned on
+    try{
+      if (!pushSupported()){ alertNote("Saved. This device can't show notifications. Try Vono from your phone's home screen or a browser that supports them."); return; }
+      const existing = await getExistingPushSubscription();
+      if (existing){ await syncPushSubscription(existing, profileCode, 'professional'); alertNote('Alerts are on for ' + st + '.'); }
+      else {
+        const r = await subscribeToPush(profileCode, 'professional');
+        alertNote(r.ok ? 'Alerts are on for ' + st + '.' : 'Saved, but notifications are not on for this device. ' + (r.message || ''));
+      }
+    }catch(e){ alertNote('Saved. Turn on notifications on this device to receive them.'); }
+  }
+  qs('#ja-switch').addEventListener('click', async ()=>{
+    if (profile && profile.jobAlertState){ await setAlert(''); return; }
+    const d = alertStateDefault();
+    if (d){ await setAlert(d); return; }
+    qs('#ja-state-row').hidden = false;
+    const inp = qs('#ja-state');
+    inp.value = '';
+    inp.focus();
+  });
+  qs('#ja-state-go').addEventListener('click', ()=>{
+    const v = qs('#ja-state').value.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(v)){ alertNote('Enter your two-letter state, like TX.'); return; }
+    setAlert(v);
+  });
+
+  function applyJobsRole(){
+    const biz = isBusiness();
+    const browseBtn = root.querySelector('#jobs-mode-toggle [data-jobs-mode="browse"]');
+    if (browseBtn) browseBtn.style.display = biz ? 'none' : '';
+    const eb = qs('#jobs-eyebrow');
+    if (eb) eb.innerHTML = biz ? 'Free hiring listings' : 'Looking &amp; hiring';
+  }
+
   window.initJobsTab = function(){
-    showJobsMode('browse');
+    applyJobsRole();
+    showJobsMode(isBusiness() ? 'mine' : 'browse');
     refreshMessageBadge();
+    loadQuick();
   };
   window.__ahcShowJobsMessages = function(){
     showTab('jobs');
     showJobsMode('messages');
   };
+  window.__ahcShowJobsMine = function(){
+    showTab('jobs');
+    showJobsMode('mine');
+  };
+  // right after a Business owner signs up: ask for the email code straight away
+  window.__ahcBusinessAfterSignup = function(){ openVerify(true); };
 })();
 /* =========================================================
    BOOKING
@@ -14648,6 +15125,9 @@ function applyProfileRow(data){
   profile.bookingHoursSaved = !!(data.booking_hours && typeof data.booking_hours === 'object' && Object.keys(data.booking_hours).length);
   profile.gradTrialUsedAt = data.grad_trial_used_at || null;
   profile.examPrep = (data.exam_prep && typeof data.exam_prep === 'object') ? data.exam_prep : null;
+  profile.businessVerified = !!data.business_verified_at;
+  profile.businessVerifyKnown = ('business_verified_at' in data); // false until the hiring-accounts database update is run
+  profile.jobAlertState = data.job_alert_state || '';
   profileCode = data.code;
   endLapsedGradTrial();
   profile.timezone = data.timezone || '';
@@ -14676,7 +15156,7 @@ async function tryLoadProfileByUserId(userId){
 async function createProfile(code, name, license, title, userId, studentField, barberLevel){
   profile = defaultProfile(name);
   profile.license = license || '';
-  profile.title = title && TITLE_OPTIONS.includes(title) ? title : 'Student';
+  profile.title = title && (TITLE_OPTIONS.includes(title) || title === BUSINESS_TITLE) ? title : 'Student';
   profile.studentField = (profile.title === 'Student' && CRAFTS.includes(studentField)) ? studentField : '';
   profile.barberLevel = (profile.title === 'Barber' && BARBER_LEVELS.includes(barberLevel)) ? barberLevel : '';
   profileCode = code;
@@ -14693,6 +15173,32 @@ async function createProfile(code, name, license, title, userId, studentField, b
     catch(e){ console.warn('create failed', e); }
   }
   return true;
+}
+// Right after a Business owner signs up: remember their shop details and start a hiring listing that is
+// switched off until they confirm their email.
+async function setupBusinessOwner(bizName, city, state){
+  profile.shopName = bizName; profile.shopCity = city; profile.shopState = state;
+  profile.businessVerified = false; profile.businessVerifyKnown = true;
+  if (!dbAvailable) return;
+  try{ await persistProfile({ shopName: bizName, shopCity: city, shopState: state }); }catch(e){ console.warn('owner details save failed', e); }
+  try{
+    const { error } = await supabaseClient.from('job_listings').upsert({
+      id: profileCode + '::hiring', profile_code: profileCode, type: 'hiring', active: false,
+      business_name: bizName, address: '', city, state, website: '', hiring_role: '', specialty: null, hiring_count: null
+    }, { onConflict: 'id' });
+    if (error) throw error;
+  }catch(e){ console.warn('draft hiring listing failed', e); }
+}
+async function freeBusinessCode(seedName){
+  const words = String(seedName || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2);
+  const base = sanitizeCode(words.join('-')).slice(0, 24) || 'business';
+  for (let i = 0; i < 8; i++){
+    const cand = base + '-' + String(Math.floor(1000 + Math.random() * 9000));
+    const { data, error } = await supabaseClient.from('profiles').select('code').eq('code', cand).maybeSingle();
+    if (error) throw error;
+    if (!data) return cand;
+  }
+  return '';
 }
 function tbTitleText(){
   return displayTitle() + (profile.license ? ' · Lic. ' + profile.license : '');
@@ -14739,7 +15245,21 @@ function enterApp(){
   window.__ahcLandingIntent = null;
   let jumpToJobMessages = false;
   try{ jumpToJobMessages = !!new URLSearchParams(window.location.search).get('jobmessage'); }catch(e){}
-  showTab((landingIntent === 'jobs' || jumpToJobMessages) ? 'jobs' : 'home');
+  let openParam = '';
+  try{ openParam = new URLSearchParams(window.location.search).get('open') || ''; }catch(e){}
+  showTab((landingIntent === 'jobs' || jumpToJobMessages || openParam === 'jobs' || openParam === 'jobs-mine') ? 'jobs' : 'home');
+  if (openParam === 'jobs-mine' && window.__ahcShowJobsMine) window.__ahcShowJobsMine();
+  if (openParam){
+    try{
+      const url = new URL(window.location.href);
+      url.searchParams.delete('open');
+      window.history.replaceState({}, '', url.toString());
+    }catch(e){}
+  }
+  if (window.__freshBusinessSignup){
+    window.__freshBusinessSignup = false;
+    if (window.__ahcBusinessAfterSignup) window.__ahcBusinessAfterSignup();
+  }
   if (jumpToJobMessages){
     if (window.__ahcShowJobsMessages) window.__ahcShowJobsMessages();
     try{
@@ -14753,7 +15273,7 @@ function enterApp(){
   handleBillingReturn();
   // loadQuickMessageQueue() decides when to also show the install reminder
   // -- any waiting message takes priority over that nag (see its comment).
-  loadQuickMessageQueue();
+  if (!isBusiness()) loadQuickMessageQueue();
 }
 // Stripe Checkout and the billing portal both redirect back here with a
 // ?billing= param. Thank/confirm, clean the URL, then re-fetch the profile
@@ -14832,11 +15352,13 @@ function updateAuthFieldVisibility(){
   show('auth-title-field', step2);
   show('auth-student-field-field', step2 && title === 'Student');
   show('auth-barber-level-field', step2 && title === 'Barber');
-  show('auth-license-field', step2 && title !== 'Student');
-  show('auth-code-field', step2);
+  show('auth-license-field', step2 && title !== 'Student' && title !== BUSINESS_TITLE);
+  show('auth-business-fields', step2 && title === BUSINESS_TITLE);
+  document.getElementById('auth-business-fields').style.display = (step2 && title === BUSINESS_TITLE) ? 'flex' : 'none';
+  show('auth-code-field', step2 && title !== BUSINESS_TITLE);
   document.getElementById('auth-forgot-row').style.display = isNew ? 'none' : 'block';
   document.getElementById('auth-name').required = step1;
-  document.getElementById('auth-code').required = step2;
+  document.getElementById('auth-code').required = step2 && title !== BUSINESS_TITLE;
   document.getElementById('auth-continue-btn').style.display = step1 ? '' : 'none';
   document.getElementById('auth-submit-btn').style.display = (step1) ? 'none' : '';
   document.getElementById('auth-tos-note').style.display = step1 ? 'block' : 'none';
@@ -14846,10 +15368,10 @@ function updateAuthFieldVisibility(){
   document.getElementById('auth-step-dot2').classList.toggle('on', step2);
   document.getElementById('auth-step-label').textContent = 'Step ' + authStep + ' of 2';
   document.getElementById('auth-heading').textContent = isNew ? 'Sign up' : 'Log in';
-  document.getElementById('auth-title-h2').textContent = !isNew ? 'Welcome back' : (step2 ? 'About your work' : 'Create your account');
+  document.getElementById('auth-title-h2').textContent = !isNew ? 'Welcome back' : (step2 ? (title === BUSINESS_TITLE ? 'About your business' : 'About your work') : 'Create your account');
   document.getElementById('auth-subhead').textContent = !isNew
     ? 'Log in to your Vono account.'
-    : (step2 ? 'This is what clients see on your booking page.' : 'Take bookings, track your day, and keep client history in one place.');
+    : (step2 ? (title === BUSINESS_TITLE ? 'Free to post. Students and pros see your hiring listing on the Jobs Board.' : 'This is what clients see on your booking page.') : 'Take bookings, track your day, and keep client history in one place.');
 }
 function setAuthMode(mode){
   const isNew = mode !== 'returning';
@@ -14947,6 +15469,9 @@ function showAuthScreen(forceMode){
   document.getElementById('auth-student-field').value = '';
   document.getElementById('auth-barber-level').value = '';
   document.getElementById('auth-license').value = '';
+  document.getElementById('auth-business-name').value = '';
+  document.getElementById('auth-business-city').value = '';
+  document.getElementById('auth-business-state').value = '';
   document.getElementById('auth-code').value = '';
   setAuthMode(forceMode || (hasAccount ? 'returning' : 'new'));
   if (!dbAvailable){
@@ -15235,8 +15760,17 @@ document.getElementById('auth-form').addEventListener('submit', async (e)=>{
       const studentField = document.getElementById('auth-student-field').value;
       const barberLevel = document.getElementById('auth-barber-level').value;
       const license = document.getElementById('auth-license').value.trim();
-      const code = sanitizeCode(document.getElementById('auth-code').value);
-      if (!code){ note.textContent = 'Pick a public booking code first.'; submitBtn.disabled = false; return; }
+      const isBiz = title === BUSINESS_TITLE;
+      const bizName = document.getElementById('auth-business-name').value.trim();
+      const bizCity = document.getElementById('auth-business-city').value.trim();
+      const bizState = document.getElementById('auth-business-state').value.trim().toUpperCase();
+      let code = sanitizeCode(document.getElementById('auth-code').value);
+      if (isBiz){
+        if (!bizName){ note.textContent = 'Enter your business name.'; submitBtn.disabled = false; return; }
+        if (!bizCity || !/^[A-Z]{2}$/.test(bizState)){ note.textContent = 'Enter the city and two-letter state where you are hiring.'; submitBtn.disabled = false; return; }
+        code = await freeBusinessCode(bizName || name);
+        if (!code){ note.textContent = "Couldn't set up your account just now. Try again."; submitBtn.disabled = false; return; }
+      } else if (!code){ note.textContent = 'Pick a public booking code first.'; submitBtn.disabled = false; return; }
       note.textContent = 'Checking that code…';
       const { data: existingCode, error: codeCheckErr } = await supabaseClient.from('profiles').select('code').eq('code', code).maybeSingle();
       if (codeCheckErr) throw codeCheckErr;
@@ -15250,7 +15784,11 @@ document.getElementById('auth-form').addEventListener('submit', async (e)=>{
         submitBtn.disabled = false;
         return;
       }
-      await createProfile(code, name, license, title, userId, studentField, barberLevel);
+      await createProfile(code, name, isBiz ? '' : license, title, userId, studentField, barberLevel);
+      if (isBiz){
+        await setupBusinessOwner(bizName, bizCity, bizState);
+        window.__freshBusinessSignup = true;
+      }
       try{
         localStorage.setItem('ahcProAccountExists', '1');
         localStorage.setItem('ahcLastProEmail', email);
@@ -15294,7 +15832,7 @@ let pendingRoleChange = null;
 function populateAccountTitleSelect(){
   const sel = document.getElementById('account-title-select');
   sel.innerHTML = '';
-  const options = isStudent() ? TITLE_OPTIONS : NON_STUDENT_TITLES;
+  const options = isStudent() ? TITLE_OPTIONS : (isBusiness() ? [BUSINESS_TITLE, ...CRAFTS] : NON_STUDENT_TITLES);
   options.forEach(t=>{
     const opt = document.createElement('option');
     opt.value = t; opt.textContent = t;
@@ -15326,7 +15864,7 @@ document.getElementById('btn-account-subfield-tip-dismiss').addEventListener('cl
 function updateAccountLicenseVisibility(){
   const sel = document.getElementById('account-title-select');
   const title = sel && sel.value ? sel.value : profile.title;
-  document.getElementById('account-license-field').style.display = (title !== 'Student') ? 'flex' : 'none';
+  document.getElementById('account-license-field').style.display = (title !== 'Student' && title !== BUSINESS_TITLE) ? 'flex' : 'none';
   const showStudentField = (title === 'Student');
   const showBarberLevel = (title === 'Barber');
   document.getElementById('account-student-field-field').style.display = showStudentField ? '' : 'none';
@@ -15470,7 +16008,7 @@ function notifNudgeDismissKey(){ return 'ahcNotifNudgeDismissed_' + (profileCode
 async function updateNotifNudgeBanner(){
   const el = document.getElementById('notif-nudge-banner');
   if (!el) return;
-  if (isStudent() || !pushSupported() || !profileCode){ el.hidden = true; return; }
+  if (isStudent() || isBusiness() || !pushSupported() || !profileCode){ el.hidden = true; return; }
   let dismissed = false;
   try{ dismissed = localStorage.getItem(notifNudgeDismissKey()) === '1'; }catch(e){}
   if (dismissed){ el.hidden = true; return; }
@@ -15506,7 +16044,7 @@ function updateTrialNudgeBanner(){
   updateGradTrialBanner();
   const el = document.getElementById('trial-nudge-banner');
   if (!el) return;
-  if (!profile || isStudent() || hasActiveAccess()){ el.hidden = true; return; }
+  if (!profile || isStudent() || isBusiness() || hasActiveAccess()){ el.hidden = true; return; }
   let dismissed = false;
   try{ dismissed = localStorage.getItem(trialNudgeDismissKey()) === '1'; }catch(e){}
   el.hidden = dismissed;
@@ -15932,19 +16470,23 @@ function setAcctPill(id, text, kind){
 async function renderAcctHub(){
   if (!profile) return;
   const student = isStudent();
+  const biz = isBusiness();
   document.getElementById('acct-who-name').textContent = profile.name || '';
   document.getElementById('acct-who-sub').textContent = tbTitleText() || '';
   document.getElementById('acct-avatar').textContent = ((profile.name || '?').trim().charAt(0) || '?').toUpperCase();
-  document.getElementById('acct-sub-profile').textContent = student ? 'Name and status' : 'Name, status, license number';
+  document.getElementById('acct-sub-profile').textContent = (student || biz) ? 'Name and status' : 'Name, status, license number';
   if (window.renderLicenseRow) window.renderLicenseRow();
+  const listingRow = document.querySelector('#acct-hub [data-acct-open="listing"]');
+  if (listingRow) listingRow.style.display = biz ? 'none' : '';
+  if (biz){ const lr = document.getElementById('acct-row-license'); if (lr) lr.hidden = true; }
   // Public listing
   if (!listingEligible()) setAcctPill('acct-pill-listing', 'Not available yet', 'muted');
   else if (profile.publicListing) setAcctPill('acct-pill-listing', 'Live', 'good');
   else setAcctPill('acct-pill-listing', 'Not listed', 'warn');
   // Business rows are for non-students only
-  document.getElementById('acct-business-label').style.display = student ? 'none' : '';
-  document.getElementById('acct-business-group').style.display = student ? 'none' : '';
-  if (student) return;
+  document.getElementById('acct-business-label').style.display = (student || biz) ? 'none' : '';
+  document.getElementById('acct-business-group').style.display = (student || biz) ? 'none' : '';
+  if (student || biz) return;
   const status = profile.subscriptionStatus || 'none';
   const tier = planTierLabel(profile.planTier);
   if (status === 'active'){ setAcctPill('acct-pill-plan','Active','good'); document.getElementById('acct-sub-plan').textContent = tier; }
@@ -16022,12 +16564,24 @@ document.getElementById('account-title-select').addEventListener('change', funct
     warning.textContent = `Are you sure you want to change your status from Student to ${newTitle}? You'll lose access to Pace and Ledger, and you won't be able to switch back to Student. This can't be undone.`;
     document.getElementById('account-role-confirm-row').style.display = 'flex';
   } else {
+    const wasBiz = isBusiness();
     profile.title = newTitle;
     document.getElementById('tb-title').textContent = tbTitleText();
     persistProfile({title: profile.title});
     updateAccountLicenseVisibility();
     populateAccountListing();
-    showToast('Role updated');
+    if (wasBiz){
+      // moving from a Business owner account to a professional one turns the other tabs on
+      populateAccountTitleSelect();
+      populateNotificationsStatus();
+      applyRoleVisibility();
+      updateNotifNudgeBanner();
+      updateTrialNudgeBanner();
+      renderAcctHub();
+      showToast('Role updated. Your booking and business tools are on now');
+    } else {
+      showToast('Role updated');
+    }
   }
 });
 document.getElementById('btn-role-change-cancel').addEventListener('click', ()=>{
@@ -16397,6 +16951,12 @@ try{
       }
       if (event.data && event.data.type === 'show-job-message'){
         if (window.__ahcShowJobsMessages) window.__ahcShowJobsMessages();
+      }
+      if (event.data && event.data.type === 'open-jobs'){
+        if (profile) showTab('jobs');
+      }
+      if (event.data && event.data.type === 'open-jobs-mine'){
+        if (profile && window.__ahcShowJobsMine) window.__ahcShowJobsMine();
       }
       if (event.data && event.data.type === 'open-pane' && event.data.pane === 'license'){
         if (profile && !isStudent()) showAccountScreen('license');

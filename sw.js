@@ -107,6 +107,8 @@ self.addEventListener('notificationclick', (event) => {
   const tell = (client) => {
     try{
       if (kind === 'job_message') client.postMessage({ type: 'show-job-message' });
+      else if (kind === 'job_alert') client.postMessage({ type: 'open-jobs' });
+      else if (kind === 'job_reminder' || kind === 'job_paused') client.postMessage({ type: 'open-jobs-mine' });
       else if (kind === 'license_reminder') client.postMessage({ type: 'open-pane', pane: 'license' });
       else if (messageId) client.postMessage({ type: 'show-quick-message', id: messageId });
     }catch(e){}
