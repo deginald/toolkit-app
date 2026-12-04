@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vono</title>
-<meta name="app-build" content="2026-12-04T19-00-00Z">
+<meta name="app-build" content="2026-12-04T20-00-00Z">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -75,6 +75,8 @@
     -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }
   .brand-name{ font-size:14px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--ink); margin:8px 0 0; }
   .brand-tagline{ font-size:10.5px; font-weight:600; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:8px 0 0; line-height:1.7; }
+  .jobs-door{ width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .jobs-door[hidden]{ display:none; }
   .brand-footer{ font-size:10px; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; color:var(--muted); text-align:center; line-height:1.7; margin:0; }
   .oc-icon{ color:var(--brass); display:flex; align-items:center; justify-content:center; margin-bottom:2px; }
   /* ---- shell layout ---- */
@@ -930,7 +932,27 @@
     <p class="eyebrow-mini">Loading&hellip;</p>
   </div>
   <div id="role-screen" class="center-screen" hidden>
-    <div style="display:flex; flex-direction:column; align-items:center;">
+    <div id="jobs-door" class="jobs-door" hidden>
+      <div style="align-self:flex-start;"><button type="button" class="link-btn" id="btn-jobsdoor-back">&larr; Back</button></div>
+      <p class="eyebrow-mini" style="margin:18px 0 0;">Vono</p>
+      <h2 style="font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:28px; margin:4px 0 0;">Jobs Board</h2>
+      <p class="screen-sub" style="max-width:290px; margin:8px 0 0;">Shops and businesses post openings. Students and pros get found. Free for everyone.</p>
+      <div class="welcome-cards" style="margin-top:22px;">
+        <div class="welcome-card primary" id="btn-jobsdoor-looking" role="button" tabindex="0">
+          <span class="wc-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="wc-t"><b>I'm looking for work</b><span>Students and pros: see who is hiring near you, and let shops find you.</span></span>
+          <svg class="wc-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="welcome-card" id="btn-jobsdoor-hiring" role="button" tabindex="0">
+          <span class="wc-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="8" width="17" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8V6.5A2 2 0 0 1 10.5 4.5h3A2 2 0 0 1 15.5 6.5V8" stroke="currentColor" stroke-width="1.7"/></svg></span>
+          <span class="wc-t"><b>I'm hiring</b><span>Shop or business owners: post an opening for free. No license or plan needed.</span></span>
+          <svg class="wc-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p class="welcome-login">Already have an account? <button type="button" class="link-btn" id="btn-jobsdoor-login">Log in</button></p>
+        <p class="foot-note-small" style="text-align:center; margin:4px 0 0;">You need a free account to see listings. That keeps them in front of real students and pros.</p>
+      </div>
+    </div>
+    <div id="welcome-main" style="display:flex; flex-direction:column; align-items:center;">
       <img src="vono-mark-gold.svg" alt="Vono" style="width:96px; height:96px;">
       <p class="brand-name">Vono</p>
       <p class="brand-tagline">Your care. Your history.<br>Your connection.</p>
@@ -15320,7 +15342,17 @@ async function handleBillingReturn(){
     }catch(e){ console.warn('billing-return profile refresh failed', e); }
   }, 2500);
 }
+function showJobsDoor(on){
+  const main = document.getElementById('welcome-main');
+  if (main) main.style.display = on ? 'none' : 'flex';
+  const cards = document.querySelector('#role-screen > .welcome-cards');
+  if (cards) cards.style.display = on ? 'none' : '';
+  const door = document.getElementById('jobs-door');
+  if (door) door.hidden = !on;
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
 function showRoleScreen(){
+  showJobsDoor(false);
   document.getElementById('loading-screen').hidden = true;
   document.getElementById('auth-screen').hidden = true;
   document.getElementById('role-screen').hidden = false;
@@ -15597,9 +15629,22 @@ document.getElementById('btn-welcome-login-client').addEventListener('click', ()
 document.getElementById('btn-role-directory').addEventListener('click', ()=>{
   window.location.href = AHC_CANONICAL_APP_URL + 'directory.html';
 });
-document.getElementById('btn-role-jobs').addEventListener('click', ()=>{
+// Jobs Board link on the welcome screen: ask which side of it the person is on.
+document.getElementById('btn-role-jobs').addEventListener('click', ()=> showJobsDoor(true));
+document.getElementById('btn-jobsdoor-back').addEventListener('click', ()=> showJobsDoor(false));
+document.getElementById('btn-jobsdoor-looking').addEventListener('click', ()=>{
   window.__ahcLandingIntent = 'jobs';
   showAuthScreen();
+});
+document.getElementById('btn-jobsdoor-hiring').addEventListener('click', startBusinessSignup);
+document.getElementById('btn-jobsdoor-login').addEventListener('click', ()=>{
+  window.__ahcLandingIntent = 'jobs';
+  showAuthScreen('returning');
+});
+['btn-jobsdoor-looking','btn-jobsdoor-hiring'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.currentTarget.click(); }
+  });
 });
 /* =========================================================
    SHARE THE APP (home screen)
