@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vono</title>
-<meta name="app-build" content="2026-12-09T20-00-00Z">
+<meta name="app-build" content="2026-12-09T21-00-00Z">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -476,6 +476,13 @@
   .bk-today-top span{ font-weight:800; color:var(--brass); font-variant-numeric:tabular-nums; }
   .bk-today-next{ font-size:13px; color:var(--muted); }
   .bk-today-next b{ color:var(--ink); }
+  .bk-tipsline{ margin-top:6px; padding:10px 0 0; border:0; border-top:1px solid var(--line); background:transparent; color:var(--ink); font-family:inherit; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; }
+  .bk-tipsline .l{ display:flex; flex-direction:column; gap:1px; }
+  .bk-tipsline .l b{ font-size:14px; }
+  .bk-tipsline .l span{ font-size:11.5px; color:var(--muted); }
+  .bk-tipsline .r{ display:flex; align-items:center; gap:6px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .bk-tipsline .r i{ color:var(--brass); font-style:normal; font-size:18px; }
+  .bk-tipsline:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; border-radius:8px; }
   .bk-weekbar{ display:flex; align-items:stretch; gap:6px; }
   .bk-weekbar .bk-wk-nav{ flex:none; width:22px; border:0; background:none; color:var(--brass); font-size:22px; line-height:1; cursor:pointer; padding:0; font-family:inherit; }
   .bk-weekbar .bk-wk-nav:disabled{ color:var(--line); cursor:default; }
@@ -1849,6 +1856,10 @@
               <div class="bk-today bk-onlyon" id="bk-today">
                 <div class="bk-today-top"><strong id="bk-today-title">Today</strong><span id="bk-today-amt"></span></div>
                 <div class="bk-today-next" id="bk-today-next"></div>
+                <button type="button" class="bk-tipsline" id="btn-bk-tips" hidden>
+                  <span class="l"><b>Tips today</b><span>Tap to add or view</span></span>
+                  <span class="r"><b id="bk-tips-amt">$0.00</b><i aria-hidden="true">&rsaquo;</i></span>
+                </button>
               </div>
               <div class="bk-weekbar bk-onlyon" id="bk-week" role="group" aria-label="Pick a day"></div>
               <div class="bk-onlyon" style="display:flex; flex-direction:column; gap:10px;">
@@ -4492,7 +4503,14 @@ function getActiveBizMode(){
   const active = document.querySelector('.biz-pane.show');
   return (active && active.dataset.biz) || 'home';
 }
+// When Tips was opened from the Booking page, its back link returns there instead of Business home.
+window.syncTipsBack = function(){
+  const tb = document.querySelector('#tab-tips [data-biz-back]');
+  if (tb) tb.innerHTML = window.__tipsFrom === 'booking' ? '&larr; Booking' : '&larr; Business';
+};
 function showBusinessSubtab(mode){
+  if (mode !== 'tips' && mode !== 'walkins') window.__tipsFrom = null;
+  window.syncTipsBack();
   document.querySelectorAll('.biz-pane').forEach(p=> p.classList.toggle('show', p.dataset.biz===mode));
   // The "Rewards & income / Business" heading belongs to the home screen only; each
   // pane has its own back link and title.
@@ -4519,7 +4537,16 @@ document.querySelectorAll('[data-biz-open]').forEach(btn=>{
   btn.addEventListener('click', ()=> showBusinessSubtab(btn.dataset.bizOpen));
 });
 document.querySelectorAll('[data-biz-back]').forEach(btn=>{
-  btn.addEventListener('click', ()=> showBusinessSubtab('home'));
+  btn.addEventListener('click', ()=>{
+    if (window.__tipsFrom === 'booking' && btn.closest('#tab-tips')){
+      window.__tipsFrom = null;
+      window.syncTipsBack();
+      window.__bkTipsStale = true;
+      showTab('booking');
+      return;
+    }
+    showBusinessSubtab('home');
+  });
 });
 const BK_PANES = ['home','add','client','lookup','services','service','hours','special','payment','policy'];
 let bkCurrentMode = 'home';
@@ -9929,6 +9956,32 @@ async function saveAppointmentChange(id, core, extras){
   function bkGapHtml(from, to){
     return `<button type="button" class="bk-gap" data-gap-start="${bkMinToHHMM(from)}">Open ${bkEsc(fmtTimeBk(bkMinToHHMM(from)))}–${bkEsc(fmtTimeBk(bkMinToHHMM(to)))} · ${bkEsc(bkFmtDur(to - from))}<b>+ Add</b></button>`;
   }
+  // "Tips today" line in the Today card: reads today's tips (Business > Tips) and opens that page.
+  let bkTipsAt = 0, bkTipsBusy = false;
+  async function bkRefreshTips(){
+    const btn = root.querySelector('#btn-bk-tips');
+    if (!btn || bkTipsBusy || !window.fetchAllTipLogsForBarber) return;
+    if (!window.__bkTipsStale && Date.now() - bkTipsAt < 20000) return;
+    bkTipsBusy = true;
+    try{
+      const rows = await window.fetchAllTipLogsForBarber();
+      const day = todayIso();
+      const total = (rows || []).reduce((sum, r)=> String(r.entry_date).slice(0,10) === day ? sum + (Number(r.amount) || 0) : sum, 0);
+      root.querySelector('#bk-tips-amt').textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+      btn.hidden = false;
+      bkTipsAt = Date.now();
+      window.__bkTipsStale = false;
+    }catch(e){ console.warn('tips line failed', e); }
+    finally{ bkTipsBusy = false; }
+  }
+  root.querySelector('#btn-bk-tips').addEventListener('click', ()=>{
+    showTab('business');
+    if (hasActiveAccess()){
+      showBusinessSubtab('tips');
+      window.__tipsFrom = 'booking';
+      if (window.syncTipsBack) window.syncTipsBack();
+    }
+  });
   function renderBkDay(){
     if (!profile) return;
     const listEl = root.querySelector('#bk-appts-list');
@@ -9946,6 +9999,7 @@ async function saveAppointmentChange(id, core, extras){
     const total = tl.reduce((sum, a)=> sum + (Number(a.total_price) || 0), 0);
     root.querySelector('#bk-today-title').textContent = tl.length ? ('Today: ' + tl.length + ' booked') : 'Today: nothing booked';
     root.querySelector('#bk-today-amt').textContent = tl.length ? '$' + (Math.round(total * 100) / 100) : '';
+    bkRefreshTips();
     const upcoming = bkApptCache.filter(a=> a.appt_date > today || (a.appt_date === today && bkApptEnd(a) > nowMin));
     const nx = upcoming[0];
     const nextEl = root.querySelector('#bk-today-next');
@@ -12034,6 +12088,7 @@ async function saveAppointmentChange(id, core, extras){
     if (loadFailed) subEl.textContent = "Couldn't load your tips. Check your connection and reopen this page.";
     else if (!ytdDays) subEl.textContent = 'No tips logged yet this year.';
     else subEl.textContent = 'Across ' + ytdDays + (ytdDays === 1 ? ' day' : ' days') + ((byDay.get(today)||0) > 0 ? ' · today included' : '');
+    window.__bkTipsStale = true;   // the Booking page's Tips line re-reads next time it shows
     // Entry area for the selected day
     const dayCard = root.querySelector('#tip-day-card');
     const legacyCard = root.querySelector('#tip-legacy-card');
