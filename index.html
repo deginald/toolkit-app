@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vono</title>
-<meta name="app-build" content="2026-12-04T22-00-00Z">
+<meta name="app-build" content="2026-12-09T20-00-00Z">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -264,6 +264,22 @@
   .biz-fold > summary .biz-chev{ transition:transform .15s; }
   .biz-fold[open] > summary .biz-chev{ transform:rotate(90deg); }
   .biz-fold-body{ display:flex; flex-direction:column; gap:10px; padding:0 14px 14px; border-top:1px solid var(--line); padding-top:14px; }
+  .biz-switch{ display:flex; border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; background:var(--paper); }
+  .biz-switch button{ flex:1; border:0; background:transparent; color:var(--muted); font-family:inherit; font-size:14px; font-weight:700; padding:9px 0; border-radius:9px; cursor:pointer; }
+  .biz-switch button.on{ background:var(--brass); color:#1a1405; }
+  .biz-switch button:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .tip-daycard.closed{ background:rgba(111,207,151,.08); border-color:rgba(111,207,151,.35); }
+  .tip-ent{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; font-variant-numeric:tabular-nums; }
+  .tip-ent:first-child{ border-top:0; }
+  .tip-ent small{ color:var(--muted); font-size:12px; margin-left:8px; }
+  .tip-ent .link-btn{ padding:0; font-size:12.5px; }
+  .tip-daytop{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .tip-dayrow{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .tip-addrow{ display:flex; gap:8px; align-items:stretch; }
+  .tip-addrow .input-row{ flex:1; min-width:0; }
+  #tip-entry-amount{ -moz-appearance:textfield; appearance:textfield; }
+  #tip-entry-amount::-webkit-outer-spin-button, #tip-entry-amount::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .tip-recent-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 0; color:inherit; font-family:inherit; font-size:13px; cursor:pointer; text-align:left; font-variant-numeric:tabular-nums; }
   .biz-datebar{ display:flex; align-items:baseline; gap:10px; font-size:12.5px; color:var(--muted); flex-wrap:wrap; }
   .biz-datebar b{ color:var(--ink); }
   .biz-datebar .link-btn{ padding:0; font-size:12.5px; }
@@ -2383,6 +2399,7 @@
         <div class="biz-pane" data-biz="walkins" id="tab-walkins">
           <div class="biz-pane-head"><button type="button" class="link-btn" data-biz-back>&larr; Business</button><h2>Walk-ins</h2></div>
           <div class="screen-body show" data-screen="dashboard" style="gap:16px;">
+            <div class="biz-switch" role="group" aria-label="Walk-ins or Tips"><button type="button" class="on" aria-current="page" data-biz-open="walkins">Walk-ins</button><button type="button" data-biz-open="tips">Tips</button></div>
             <div id="wi-no-services" style="display:none; flex-direction:column; gap:10px; border:1px solid var(--line); border-radius:14px; background:var(--surface); padding:16px;">
               <p class="screen-sub" style="margin:0;">You haven't set up any services yet, so there's nothing to log walk-ins against.</p>
               <button class="btn btn-outline" id="btn-wi-go-services" type="button">Set up services</button>
@@ -2427,29 +2444,58 @@
         <div class="biz-pane" data-biz="tips" id="tab-tips">
           <div class="biz-pane-head"><button type="button" class="link-btn" data-biz-back>&larr; Business</button><h2>Tips</h2></div>
           <div class="screen-body show" data-screen="dashboard" style="gap:16px;">
-            <p class="foot-note-small" style="margin:0;">Log each day's tips, including ones handed to you outside the app. They're never added into Earnings or Walk-ins totals.</p>
+            <div class="biz-switch" role="group" aria-label="Walk-ins or Tips"><button type="button" data-biz-open="walkins">Walk-ins</button><button type="button" class="on" aria-current="page" data-biz-open="tips">Tips</button></div>
+            <p class="foot-note-small" style="margin:0;">Add each tip as you get it, including ones handed to you outside the app, then close out the day when you're done. They're never added into Earnings or Walk-ins totals.</p>
 
-            <div style="border:1px solid var(--line); border-radius:14px; background:var(--surface); padding:16px; display:flex; flex-direction:column; gap:4px;">
+            <div style="border:1px solid var(--line); border-radius:14px; background:linear-gradient(160deg,var(--surface),var(--paper)); padding:16px; display:flex; flex-direction:column; gap:4px;">
               <p class="eyebrow-mini2" id="tip-ytd-label" style="margin:0;">Year to date</p>
               <p class="screen-title" id="tip-ytd-total" style="margin:0;">$0.00</p>
               <p class="screen-sub" id="tip-ytd-sub" style="margin:0;">&nbsp;</p>
             </div>
 
-            <div class="card" style="gap:12px;">
-              <p class="eyebrow-mini2" style="margin:0;">Log tips</p>
-              <div class="field">
-                <label for="tip-entry-date">Date</label>
+            <div class="card tip-daycard" id="tip-day-card" style="gap:12px;">
+              <div class="tip-daytop">
+                <p class="eyebrow-mini2" id="tip-day-label" style="margin:0;">Today</p>
+                <span class="biz-pill" id="tip-day-pill">Open</span>
+              </div>
+              <div class="tip-dayrow">
+                <p class="screen-title" id="tip-day-total" style="margin:0;">$0.00</p>
+                <span class="screen-sub" id="tip-day-count" style="margin:0;">&nbsp;</span>
+              </div>
+              <div class="biz-datebar">
+                <button type="button" class="link-btn" id="btn-tip-pick-day">Pick another day</button>
+                <button type="button" class="link-btn" id="btn-tip-today" style="display:none;">Back to today</button>
+              </div>
+              <div class="field" id="tip-date-field" style="display:none;">
+                <label for="tip-entry-date">Day</label>
                 <div class="input-row"><input id="tip-entry-date" type="date"></div>
               </div>
+              <div class="tip-addrow" id="tip-add-row">
+                <div class="input-row"><input id="tip-entry-amount" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="Amount ($)" aria-label="Tip amount in dollars"></div>
+                <button class="btn btn-primary" id="btn-tip-add" type="button" style="white-space:nowrap;">Add tip</button>
+              </div>
+              <div id="tip-entry-list"></div>
+              <button class="btn btn-outline" id="btn-tip-close" type="button" style="display:none;">Close out today</button>
+              <button class="btn btn-outline" id="btn-tip-reopen" type="button" style="display:none;">Reopen today</button>
+              <p class="foot-note-small" id="tip-close-help" style="margin:0;">&nbsp;</p>
+              <p class="foot-note-small" id="tip-save-note" style="margin:0;" aria-live="polite">&nbsp;</p>
+            </div>
+
+            <div class="card" id="tip-legacy-card" style="gap:12px; display:none;">
+              <p class="eyebrow-mini2" style="margin:0;">Log tips</p>
               <div class="field">
-                <label for="tip-entry-amount">Total tips for the day ($)</label>
-                <div class="input-row"><input id="tip-entry-amount" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="e.g. 85.00"></div>
+                <label for="tip-legacy-date">Date</label>
+                <div class="input-row"><input id="tip-legacy-date" type="date"></div>
+              </div>
+              <div class="field">
+                <label for="tip-legacy-amount">Total tips for the day ($)</label>
+                <div class="input-row"><input id="tip-legacy-amount" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="e.g. 85.00"></div>
               </div>
               <div class="btn-row" style="gap:10px;">
-                <button class="btn btn-primary" id="btn-tip-save" type="button">Save tips</button>
-                <button class="btn btn-outline" id="btn-tip-clear" type="button" style="display:none;">Remove</button>
+                <button class="btn btn-primary" id="btn-tip-legacy-save" type="button">Save tips</button>
+                <button class="btn btn-outline" id="btn-tip-legacy-clear" type="button" style="display:none;">Remove</button>
               </div>
-              <p class="foot-note-small" id="tip-save-note" style="margin:0;" aria-live="polite">&nbsp;</p>
+              <p class="foot-note-small" id="tip-legacy-note" style="margin:0;" aria-live="polite">&nbsp;</p>
             </div>
 
             <div class="biz-tiles">
@@ -11834,25 +11880,37 @@ async function saveAppointmentChange(id, core, extras){
 })();
 /* =========================================================
    TIPS TAB (Business > Tips)
-   One manually-entered total per day (tips handed over outside the app),
-   kept completely separate from appointment and walk-in income. Stored in
-   tip_logs, one row per barber_code + entry_date; saving a date again
-   replaces that day's amount. window.fetchAllTipLogsForBarber and
-   window.tipMonthTotalsForYear are shared with the Earnings tab so it can
-   show a separate Tips line that always matches this tab.
+   Tips are entered one at a time (tips handed over outside the app) and kept
+   completely separate from appointment and walk-in income. Each tip is a row
+   in tip_entries. A day is "closed out" when it has a row in tip_days, which
+   locks that day in the app until it is reopened. The day total is simply the
+   sum of that day's entries, so it is final as soon as the last tip is in.
+   Older one-total-per-day rows (tip_logs) are copied into tip_entries by the
+   one-time SQL step. Until that step has been run, this tab falls back to the
+   old one-total-per-day form so nothing breaks. window.fetchAllTipLogsForBarber
+   and window.tipMonthTotalsForYear are shared with the Earnings tab so its
+   separate Tips line always matches this tab; they work on rows of
+   { entry_date, amount }, so several rows for one day simply add up.
    ========================================================= */
 (function(){
   const root = document.getElementById('tab-tips');
   if (!root) return;
-  let tipLogs = [];            // every tip_logs row for this barber
+  let tipLogs = [];            // tip_entries rows (or old tip_logs rows in fallback mode)
+  let closedDays = new Set();  // 'YYYY-MM-DD' strings closed out
+  let tipMode = 'entries';     // 'entries' | 'legacy' (SQL step not run yet)
+  let loadFailed = false;
   let tipSelectedDate = todayIso();
   let tipSelectedYear = new Date().getFullYear();
+  let pendingDelete = null, pendingTimer = null;
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   function money(n){ return '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function csvMoney(n){ return (Number(n)||0).toFixed(2); }
   function fmtDate(iso){
     if (!iso) return '';
     try{ return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }catch(e){ return iso; }
+  }
+  function fmtShort(iso){
+    try{ return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }catch(e){ return iso; }
   }
   function csvEscape(val){
     const s = String(val);
@@ -11865,22 +11923,53 @@ async function saveAppointmentChange(id, core, extras){
     const end = new Date(start); end.setDate(start.getDate() + 6);
     return { start: localIsoDate(start), end: localIsoDate(end) };
   }
+  function newId(){
+    try{ if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{ const r = Math.random()*16|0; return (c === 'x' ? r : (r&0x3|0x8)).toString(16); });
+  }
   function ymd(r){ return String(r.entry_date).slice(0,10); }
-  function rowFor(date){ return tipLogs.find(r => ymd(r) === date); }
   function sumRange(a, b){ return tipLogs.reduce((s,r)=> (ymd(r) >= a && ymd(r) <= b) ? s + (Number(r.amount)||0) : s, 0); }
+  function dayRows(date){
+    return tipLogs.filter(r => ymd(r) === date).slice().sort((a,b)=> String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  }
+  function dayTotal(date){ return dayRows(date).reduce((s,r)=> s + (Number(r.amount)||0), 0); }
   function setNote(msg, isError){
-    const n = root.querySelector('#tip-save-note');
-    n.textContent = msg || ' ';
+    const n = root.querySelector(tipMode === 'legacy' ? '#tip-legacy-note' : '#tip-save-note');
+    n.textContent = msg || ' ';
     n.style.color = isError ? 'var(--bad, #E0705F)' : '';
+  }
+  function isMissingTable(err){
+    if (!err) return false;
+    const c = String(err.code || ''), m = String(err.message || '');
+    return c === '42P01' || c === 'PGRST205' || /does not exist|schema cache|could not find the table/i.test(m);
+  }
+  // Supabase returns at most 1,000 rows per request, and every tip is its own row now,
+  // so read in pages. Ordered so the pages never overlap.
+  async function pageAll(table, cols, orderCols){
+    const out = [];
+    for (let page = 0; page < 200; page++){
+      let q = supabaseClient.from(table).select(cols).eq('barber_code', profileCode);
+      orderCols.forEach(c => { q = q.order(c, { ascending: true }); });
+      const { data, error } = await q.range(page * 1000, page * 1000 + 999);
+      if (error) throw error;
+      (data || []).forEach(r => out.push(r));
+      if (!data || data.length < 1000) break;
+    }
+    return out;
   }
   // ---- shared with the Earnings tab ----
   window.fetchAllTipLogsForBarber = async function(){
     if (!dbAvailable || !profileCode) return [];
     try{
-      const { data, error } = await supabaseClient.from('tip_logs').select('entry_date, amount').eq('barber_code', profileCode);
-      if (error) throw error;
-      return data || [];
-    }catch(e){ console.warn('load tip logs failed', e); return []; }
+      return await pageAll('tip_entries', 'entry_date, amount', ['entry_date', 'created_at', 'id']);
+    }catch(e){
+      if (isMissingTable(e)){
+        try{ return await pageAll('tip_logs', 'entry_date, amount', ['entry_date']); }
+        catch(e2){ console.warn('load tip logs failed', e2); return []; }
+      }
+      console.warn('load tip logs failed', e);
+      return [];
+    }
   };
   window.tipMonthTotalsForYear = function(logs, year){
     const totals = Array(12).fill(0);
@@ -11892,15 +11981,22 @@ async function saveAppointmentChange(id, core, extras){
     });
     return totals;
   };
-  async function loadTipLogs(){
-    if (!dbAvailable || !profileCode){ tipLogs = []; return; }
+  async function loadTips(){
+    loadFailed = false; tipMode = 'entries'; closedDays = new Set(); tipLogs = [];
+    if (!dbAvailable || !profileCode) return;
     try{
-      const { data, error } = await supabaseClient.from('tip_logs').select('*').eq('barber_code', profileCode);
-      if (error) throw error;
-      tipLogs = data || [];
+      tipLogs = await pageAll('tip_entries', '*', ['entry_date', 'created_at', 'id']);
+      const days = await pageAll('tip_days', 'entry_date', ['entry_date']);
+      closedDays = new Set(days.map(d => String(d.entry_date).slice(0,10)));
     }catch(e){
-      console.warn('load tip logs failed', e);
-      tipLogs = [];
+      if (isMissingTable(e)){
+        tipMode = 'legacy';
+        try{ tipLogs = await pageAll('tip_logs', '*', ['entry_date']); }
+        catch(e2){ console.warn('load tip logs failed', e2); loadFailed = true; tipLogs = []; }
+      } else {
+        console.warn('load tips failed', e);
+        loadFailed = true; tipLogs = []; closedDays = new Set();
+      }
     }
   }
   function availableYears(){
@@ -11911,10 +12007,18 @@ async function saveAppointmentChange(id, core, extras){
   function monthBreakdown(year){
     const totals = window.tipMonthTotalsForYear(tipLogs, year);
     let run = 0;
-    const days = Array(12).fill(0);
-    tipLogs.forEach(r=>{ if (ymd(r).slice(0,4) === String(year) && (Number(r.amount)||0) > 0) days[parseInt(ymd(r).slice(5,7), 10) - 1]++; });
-    const months = MONTHS.map((name, i)=>{ run += totals[i]; return { name, total: totals[i], running: run, days: days[i] }; });
+    const daySets = Array.from({length:12}, () => new Set());
+    tipLogs.forEach(r=>{ if (ymd(r).slice(0,4) === String(year) && (Number(r.amount)||0) > 0) daySets[parseInt(ymd(r).slice(5,7), 10) - 1].add(ymd(r)); });
+    const months = MONTHS.map((name, i)=>{ run += totals[i]; return { name, total: totals[i], running: run, days: daySets[i].size }; });
     return { months, yearTotal: run };
+  }
+  function entryMeta(r){
+    if (r.legacy) return 'Total logged earlier';
+    if (!r.created_at) return '';
+    const d = new Date(r.created_at);
+    if (isNaN(d.getTime())) return '';
+    if (localIsoDate(d) === ymd(r)) return d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}).toLowerCase();
+    return 'Added ' + d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
   }
   function renderAll(){
     const today = todayIso();
@@ -11923,23 +12027,31 @@ async function saveAppointmentChange(id, core, extras){
     const ytd = sumRange(year + '-01-01', today);
     root.querySelector('#tip-ytd-label').textContent = year + ' year to date';
     root.querySelector('#tip-ytd-total').textContent = money(ytd);
-    const dayCount = tipLogs.filter(r => ymd(r) >= year + '-01-01' && ymd(r) <= today && (Number(r.amount)||0) > 0).length;
-    root.querySelector('#tip-ytd-sub').textContent = dayCount ? (dayCount + (dayCount === 1 ? ' day' : ' days') + ' with tips logged') : 'No tips logged yet this year.';
-    // Entry form for the selected day
-    const row = rowFor(tipSelectedDate);
-    const input = root.querySelector('#tip-entry-amount');
-    if (document.activeElement !== input) input.value = row ? (Number(row.amount)||0).toFixed(2) : '';
-    root.querySelector('#btn-tip-clear').style.display = row ? '' : 'none';
+    const byDay = new Map();
+    tipLogs.forEach(r=>{ const d = ymd(r); byDay.set(d, (byDay.get(d)||0) + (Number(r.amount)||0)); });
+    const ytdDays = Array.from(byDay.entries()).filter(([d,t]) => d >= year + '-01-01' && d <= today && t > 0).length;
+    const subEl = root.querySelector('#tip-ytd-sub');
+    if (loadFailed) subEl.textContent = "Couldn't load your tips. Check your connection and reopen this page.";
+    else if (!ytdDays) subEl.textContent = 'No tips logged yet this year.';
+    else subEl.textContent = 'Across ' + ytdDays + (ytdDays === 1 ? ' day' : ' days') + ((byDay.get(today)||0) > 0 ? ' · today included' : '');
+    // Entry area for the selected day
+    const dayCard = root.querySelector('#tip-day-card');
+    const legacyCard = root.querySelector('#tip-legacy-card');
+    dayCard.style.display = tipMode === 'legacy' ? 'none' : '';
+    legacyCard.style.display = tipMode === 'legacy' ? '' : 'none';
+    if (tipMode === 'legacy') renderLegacy(); else renderDay(today);
     // Totals
     const wk = weekRange(today);
-    root.querySelector('#tip-total-day').textContent = money(row ? row.amount : 0);
-    root.querySelector('#tip-total-week').textContent = money(sumRange(wk.start, wk.end));
-    root.querySelector('#tip-total-month').textContent = money(sumRange(today.slice(0,7) + '-01', today));
-    root.querySelector('#tip-total-year').textContent = money(ytd);
-    // Recent days
-    const recent = tipLogs.filter(r => (Number(r.amount)||0) > 0).slice().sort((a,b)=> ymd(b).localeCompare(ymd(a))).slice(0, 7);
-    root.querySelector('#tip-recent-list').innerHTML = recent.map(r=>
-      `<button type="button" class="summary-row" data-tip-pick="${ymd(r)}" style="background:none; border:0; padding:8px 0; color:inherit; font-family:inherit; font-size:12.5px; cursor:pointer; width:100%; border-bottom:1px solid var(--line);"><span>${fmtDate(ymd(r))}</span><span>${money(r.amount)}</span></button>`).join('');
+    // Tiles drop the cents from $1,000 up so four of them always fit on a phone.
+    const tile = n => (Math.abs(n) >= 1000 ? '$' + Math.round(n).toLocaleString('en-US') : money(n));
+    root.querySelector('#tip-total-day').textContent = tile(byDay.get(tipSelectedDate) || 0);
+    root.querySelector('#tip-total-week').textContent = tile(sumRange(wk.start, wk.end));
+    root.querySelector('#tip-total-month').textContent = tile(sumRange(today.slice(0,7) + '-01', today));
+    root.querySelector('#tip-total-year').textContent = tile(ytd);
+    // Recent days (today is shown in the card above)
+    const recent = Array.from(byDay.entries()).filter(([d,t]) => t > 0 && d !== today).sort((a,b)=> b[0].localeCompare(a[0])).slice(0, 7);
+    root.querySelector('#tip-recent-list').innerHTML = recent.map(([d,t])=>
+      `<button type="button" class="tip-recent-row" data-tip-pick="${d}"><span>${fmtDate(d)}</span><span>${money(t)}${tipMode === 'legacy' ? '' : ' <span class="biz-pill' + (closedDays.has(d) ? ' good' : '') + '" style="margin-left:6px;">' + (closedDays.has(d) ? 'Closed' : 'Open') + '</span>'}</span></button>`).join('');
     root.querySelector('#tip-recent-empty').style.display = recent.length ? 'none' : 'block';
     // Year select + month list
     const sel = root.querySelector('#tip-year-select');
@@ -11947,6 +12059,51 @@ async function saveAppointmentChange(id, core, extras){
     if (!years.includes(tipSelectedYear)) tipSelectedYear = years[0];
     sel.innerHTML = years.map(y => `<option value="${y}" ${y===tipSelectedYear?'selected':''}>${y}</option>`).join('');
     renderMonths();
+  }
+  function renderDay(today){
+    const date = tipSelectedDate;
+    const isToday = date === today;
+    const rows = dayRows(date);
+    const total = rows.reduce((s,r)=> s + (Number(r.amount)||0), 0);
+    const closed = closedDays.has(date);
+    const dayCard = root.querySelector('#tip-day-card');
+    dayCard.classList.toggle('closed', closed);
+    root.querySelector('#tip-day-label').textContent = isToday ? 'Today · ' + fmtShort(date) : fmtDate(date);
+    const pill = root.querySelector('#tip-day-pill');
+    pill.textContent = closed ? 'Closed ✓' : 'Open';
+    pill.classList.toggle('good', closed);
+    root.querySelector('#tip-day-total').textContent = money(total);
+    const n = rows.length;
+    root.querySelector('#tip-day-count').textContent = closed
+      ? 'Final · ' + n + (n === 1 ? ' tip' : ' tips')
+      : (n ? n + (n === 1 ? ' tip so far' : ' tips so far') : 'No tips yet');
+    root.querySelector('#btn-tip-today').style.display = isToday ? 'none' : '';
+    const dateInput = root.querySelector('#tip-entry-date');
+    dateInput.max = today;
+    if (dateInput.value !== date) dateInput.value = date;
+    const canEdit = !closed && !loadFailed;
+    root.querySelector('#tip-add-row').style.display = canEdit ? '' : 'none';
+    root.querySelector('#tip-entry-list').innerHTML = rows.map(r=>
+      `<div class="tip-ent"><div>${money(r.amount)}<small>${entryMeta(r)}</small></div>${closed || loadFailed ? '' : `<button type="button" class="link-btn" data-tip-del="${r.id}">${pendingDelete === r.id ? 'Tap again to delete' : 'Delete'}</button>`}</div>`).join('');
+    const closeBtn = root.querySelector('#btn-tip-close');
+    closeBtn.style.display = (!closed && n && !loadFailed) ? '' : 'none';
+    closeBtn.textContent = 'Close out ' + (isToday ? 'today' : fmtShort(date)) + ' · ' + money(total);
+    const reopenBtn = root.querySelector('#btn-tip-reopen');
+    reopenBtn.style.display = (closed && !loadFailed) ? '' : 'none';
+    reopenBtn.textContent = 'Reopen ' + (isToday ? 'today' : 'this day');
+    root.querySelector('#tip-close-help').textContent = (!closed && n && !loadFailed)
+      ? "Closing out locks the day's total. You can reopen it if you need to fix something."
+      : ' ';
+  }
+  function renderLegacy(){
+    const date = tipSelectedDate;
+    const row = tipLogs.find(r => ymd(r) === date);
+    const dateInput = root.querySelector('#tip-legacy-date');
+    dateInput.max = todayIso();
+    if (dateInput.value !== date) dateInput.value = date;
+    const input = root.querySelector('#tip-legacy-amount');
+    if (document.activeElement !== input) input.value = row ? (Number(row.amount)||0).toFixed(2) : '';
+    root.querySelector('#btn-tip-legacy-clear').style.display = row ? '' : 'none';
   }
   function renderMonths(){
     const { months, yearTotal } = monthBreakdown(tipSelectedYear);
@@ -11956,22 +12113,110 @@ async function saveAppointmentChange(id, core, extras){
       return `<div class="summary-row"><span>${m.name}</span><span>${money(m.total)} <span style="opacity:0.6; font-weight:400;">&middot; running ${money(m.running)}</span></span></div>`;
     }).join('') + `<div class="summary-row" style="border-top:1px solid var(--line); padding-top:8px; margin-top:4px;"><span>${tipSelectedYear} total</span><span>${money(yearTotal)}</span></div>`;
   }
-  async function saveTips(){
+  function clearPending(){ pendingDelete = null; if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; } }
+  // ---- add / delete one tip ----
+  async function addTip(){
+    if (tipMode !== 'entries' || loadFailed) return;
+    const date = tipSelectedDate;
+    if (closedDays.has(date)){ setNote('This day is closed out. Reopen it to add a tip.', true); return; }
     const input = root.querySelector('#tip-entry-amount');
+    const raw = String(input.value || '').trim();
+    if (raw === ''){ setNote('Enter the tip amount.', true); return; }
+    const amount = Math.round(parseFloat(raw) * 100) / 100;
+    if (!isFinite(amount) || amount <= 0 || amount > 100000){ setNote('Enter a tip between $0.01 and $100,000.', true); return; }
+    const row = { id: newId(), barber_code: profileCode, entry_date: date, amount, created_at: new Date().toISOString(), legacy: false };
+    clearPending();
+    tipLogs.push(row);
+    input.value = '';
+    renderAll();
+    input.focus();
+    if (!dbAvailable){ setNote('Added ' + money(amount) + '.'); return; }
+    try{
+      const { error } = await supabaseClient.from('tip_entries').insert({ id: row.id, barber_code: row.barber_code, entry_date: row.entry_date, amount: row.amount, created_at: row.created_at });
+      if (error) throw error;
+      setNote('Added ' + money(amount) + '.');
+    }catch(e){
+      console.warn('add tip failed', e);
+      tipLogs = tipLogs.filter(r => r !== row);
+      renderAll();
+      setNote("Couldn't save that tip. Check your connection and try again.", true);
+    }
+  }
+  async function deleteTip(id){
+    const row = tipLogs.find(r => r.id === id);
+    if (!row || closedDays.has(ymd(row))) return;
+    if (pendingDelete !== id){
+      clearPending();
+      pendingDelete = id;
+      pendingTimer = setTimeout(()=>{ pendingDelete = null; pendingTimer = null; renderAll(); }, 3500);
+      renderAll();
+      return;
+    }
+    clearPending();
+    const snapshot = tipLogs.slice();
+    tipLogs = tipLogs.filter(r => r !== row);
+    renderAll();
+    if (!dbAvailable){ setNote('Deleted ' + money(row.amount) + '.'); return; }
+    try{
+      const { error } = await supabaseClient.from('tip_entries').delete().eq('id', id).eq('barber_code', profileCode);
+      if (error) throw error;
+      setNote('Deleted ' + money(row.amount) + '.');
+    }catch(e){
+      console.warn('delete tip failed', e);
+      tipLogs = snapshot;
+      renderAll();
+      setNote("Couldn't delete that. Check your connection and try again.", true);
+    }
+  }
+  // ---- close out / reopen a day ----
+  async function closeDay(){
+    const date = tipSelectedDate;
+    if (closedDays.has(date) || !dayRows(date).length) return;
+    const total = dayTotal(date);
+    clearPending();
+    closedDays.add(date);
+    renderAll();
+    if (!dbAvailable){ setNote('Closed out ' + fmtShort(date) + ' at ' + money(total) + '.'); return; }
+    try{
+      const { error } = await supabaseClient.from('tip_days').upsert({ barber_code: profileCode, entry_date: date, closed_at: new Date().toISOString() }, { onConflict: 'barber_code,entry_date' });
+      if (error) throw error;
+      setNote('Closed out ' + fmtShort(date) + ' at ' + money(total) + '.');
+    }catch(e){
+      console.warn('close day failed', e);
+      closedDays.delete(date);
+      renderAll();
+      setNote("Couldn't close out the day. Check your connection and try again.", true);
+    }
+  }
+  async function reopenDay(){
+    const date = tipSelectedDate;
+    if (!closedDays.has(date)) return;
+    closedDays.delete(date);
+    renderAll();
+    if (!dbAvailable){ setNote('Reopened ' + fmtShort(date) + '.'); return; }
+    try{
+      const { error } = await supabaseClient.from('tip_days').delete().eq('barber_code', profileCode).eq('entry_date', date);
+      if (error) throw error;
+      setNote('Reopened ' + fmtShort(date) + '. Close it out again when you are done.');
+    }catch(e){
+      console.warn('reopen day failed', e);
+      closedDays.add(date);
+      renderAll();
+      setNote("Couldn't reopen the day. Check your connection and try again.", true);
+    }
+  }
+  // ---- fallback: one total per day (only until the one-time SQL step is run) ----
+  async function saveLegacy(){
+    const input = root.querySelector('#tip-legacy-amount');
     const raw = String(input.value || '').trim();
     const date = tipSelectedDate;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ setNote('Pick a date first.', true); return; }
-    if (raw === ''){
-      if (rowFor(date)) { setNote('Enter an amount, or tap Remove to clear this day.', true); }
-      else setNote('Enter the tip amount for the day.', true);
-      return;
-    }
+    const existing = tipLogs.find(r => ymd(r) === date);
+    if (raw === ''){ setNote(existing ? 'Enter an amount, or tap Remove to clear this day.' : 'Enter the tip amount for the day.', true); return; }
     const amount = Math.round(parseFloat(raw) * 100) / 100;
     if (!isFinite(amount) || amount < 0 || amount > 100000){ setNote('Enter an amount between $0 and $100,000.', true); return; }
-    const existing = rowFor(date);
     const prev = existing ? Object.assign({}, existing) : null;
-    const nowIso = new Date().toISOString();
-    const row = { barber_code: profileCode, entry_date: date, amount, updated_at: nowIso };
+    const row = { barber_code: profileCode, entry_date: date, amount, updated_at: new Date().toISOString() };
     if (existing) Object.assign(existing, row); else tipLogs.push(row);
     renderAll();
     if (!dbAvailable){ setNote('Saved for ' + fmtDate(date) + '.'); return; }
@@ -11986,13 +12231,13 @@ async function saveAppointmentChange(id, core, extras){
       setNote("Couldn't save. Check your connection and try again.", true);
     }
   }
-  async function removeTips(){
+  async function removeLegacy(){
     const date = tipSelectedDate;
-    const existing = rowFor(date);
+    const existing = tipLogs.find(r => ymd(r) === date);
     if (!existing) return;
     const snapshot = tipLogs.slice();
     tipLogs = tipLogs.filter(r => r !== existing);
-    root.querySelector('#tip-entry-amount').value = '';
+    root.querySelector('#tip-legacy-amount').value = '';
     renderAll();
     if (!dbAvailable){ setNote('Removed tips for ' + fmtDate(date) + '.'); return; }
     try{
@@ -12006,21 +12251,38 @@ async function saveAppointmentChange(id, core, extras){
       setNote("Couldn't remove that. Check your connection and try again.", true);
     }
   }
-  root.querySelector('#btn-tip-save').addEventListener('click', saveTips);
-  root.querySelector('#btn-tip-clear').addEventListener('click', removeTips);
-  root.querySelector('#tip-entry-amount').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); saveTips(); } });
-  root.querySelector('#tip-entry-date').addEventListener('change', function(){
-    tipSelectedDate = this.value || todayIso();
+  function pickDate(value){
+    tipSelectedDate = (/^\d{4}-\d{2}-\d{2}$/.test(value) && value <= todayIso()) ? value : todayIso();
+    clearPending();
     setNote('');
     renderAll();
+  }
+  root.querySelector('#btn-tip-add').addEventListener('click', addTip);
+  root.querySelector('#tip-entry-amount').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); addTip(); } });
+  root.querySelector('#btn-tip-close').addEventListener('click', closeDay);
+  root.querySelector('#btn-tip-reopen').addEventListener('click', reopenDay);
+  root.querySelector('#btn-tip-pick-day').addEventListener('click', ()=>{
+    const f = root.querySelector('#tip-date-field');
+    f.style.display = f.style.display === 'none' ? '' : 'none';
+  });
+  root.querySelector('#btn-tip-today').addEventListener('click', ()=>{
+    root.querySelector('#tip-date-field').style.display = 'none';
+    pickDate(todayIso());
+  });
+  root.querySelector('#tip-entry-date').addEventListener('change', function(){ pickDate(this.value); });
+  root.querySelector('#tip-legacy-date').addEventListener('change', function(){ pickDate(this.value); });
+  root.querySelector('#btn-tip-legacy-save').addEventListener('click', saveLegacy);
+  root.querySelector('#btn-tip-legacy-clear').addEventListener('click', removeLegacy);
+  root.querySelector('#tip-legacy-amount').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); saveLegacy(); } });
+  root.querySelector('#tip-entry-list').addEventListener('click', e=>{
+    const b = e.target.closest('[data-tip-del]');
+    if (b) deleteTip(b.dataset.tipDel);
   });
   root.querySelector('#tip-recent-list').addEventListener('click', e=>{
     const b = e.target.closest('[data-tip-pick]');
     if (!b) return;
-    tipSelectedDate = b.dataset.tipPick;
-    root.querySelector('#tip-entry-date').value = tipSelectedDate;
-    setNote('');
-    renderAll();
+    pickDate(b.dataset.tipPick);
+    try{ root.querySelector('#tip-day-card').scrollIntoView({ block:'nearest' }); }catch(err){}
   });
   root.querySelector('#tip-year-select').addEventListener('change', function(){
     tipSelectedYear = parseInt(this.value, 10);
@@ -12054,9 +12316,10 @@ async function saveAppointmentChange(id, core, extras){
   });
   window.initTipsTab = async function(){
     tipSelectedDate = todayIso();
-    root.querySelector('#tip-entry-date').value = tipSelectedDate;
+    clearPending();
+    root.querySelector('#tip-date-field').style.display = 'none';
     setNote('');
-    await loadTipLogs();
+    await loadTips();
     renderAll();
   };
 })();
