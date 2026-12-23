@@ -11503,8 +11503,9 @@ async function saveAppointmentChange(id, core, extras){
   }
   function escapeHtmlEarn(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   // Whole dollars show without cents, anything else with two decimals.
-  function fmtEarn(n){ n = Math.round((Number(n)||0) * 100) / 100; return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); }
+  function fmtEarn(n){ n = Math.round((Number(n)||0) * 100) / 100; return '$' + n.toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits:2}); }
   function fmt2(n){ return '$' + (Number(n)||0).toFixed(2); }
+  function fmtPrint(n){ return '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   async function fetchBookedAppointments(){
     const { data, error } = await supabaseClient.from('appointments').select('*').eq('barber_code', profileCode).eq('status','booked');
     if (error) throw error;
@@ -11633,10 +11634,10 @@ async function saveAppointmentChange(id, core, extras){
       <h1>Earnings (${selectedYear})</h1>
       <p class="sub">${proName ? escapeHtmlEarn(proName) + ' &middot; ' : ''}Personal record, prepared via Vono. Not verified payment data.</p>
       <table><thead><tr><th>Month</th><th class="r">Appointments</th><th class="r">Walk-ins</th><th class="r">Combined</th></tr></thead>
-      <tbody>${rows.map(r=> `<tr><td>${r.name}</td><td class="r">${fmt2(r.appt)}</td><td class="r">${fmt2(r.walk)}</td><td class="r">${fmt2(r.combined)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>Year Total</td><td class="r">${fmt2(n.apptTotal)}</td><td class="r">${fmt2(n.walkTotal)}</td><td class="r">${fmt2(n.apptTotal + n.walkTotal)}</td></tr></tfoot>
+      <tbody>${rows.map(r=> `<tr><td>${r.name}</td><td class="r">${fmtPrint(r.appt)}</td><td class="r">${fmtPrint(r.walk)}</td><td class="r">${fmtPrint(r.combined)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Year Total</td><td class="r">${fmtPrint(n.apptTotal)}</td><td class="r">${fmtPrint(n.walkTotal)}</td><td class="r">${fmtPrint(n.apptTotal + n.walkTotal)}</td></tr></tfoot>
       </table>
-      <div class="tips-line">Tips year total: ${fmt2(n.tipTotal)} <span>(tracked separately, not included in the totals above)</span></div>`;
+      <div class="tips-line">Tips year total: ${fmtPrint(n.tipTotal)} <span>(tracked separately, not included in the totals above)</span></div>`;
     window.openPrintPreview({ title: 'Earnings ' + selectedYear, body });
   }
   root.querySelector('#btn-earn-download').addEventListener('click', downloadYearCsv);
@@ -11709,7 +11710,7 @@ async function saveAppointmentChange(id, core, extras){
   let wiSelectedYear = new Date().getFullYear();
   function genWiId(){ return 'wi_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function escapeHtmlWi(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function wiFmtMoney(n){ return '$' + (Number(n)||0).toFixed(2); }
+  function wiFmtMoney(n){ return '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function wiFmtDate(iso){
     if (!iso) return '';
     try{ return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); }catch(e){ return iso; }
@@ -12397,7 +12398,7 @@ async function saveAppointmentChange(id, core, extras){
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
     return s;
   }
-  function fmtMoney(n){ return '$' + (Number(n)||0).toFixed(2); }
+  function fmtMoney(n){ return '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function fmtDate(iso){
     if (!iso) return '';
     try{ return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); }catch(e){ return iso; }
@@ -13353,7 +13354,7 @@ async function saveAppointmentChange(id, core, extras){
   let rentLoggingCode = null; // staff code currently loaded into the log-payment form, if open
   let rentSelectedYear = new Date().getFullYear();
   function genRentId(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-  function rentFmtMoney(n){ return '$' + (Number(n)||0).toFixed(2); }
+  function rentFmtMoney(n){ return '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function rentFmtDate(iso){
     if (!iso) return '';
     try{ return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); }catch(e){ return iso; }
@@ -14775,7 +14776,7 @@ async function saveAppointmentChange(id, core, extras){
   const root = document.getElementById('tab-bizhome');
   const $ = id => root.querySelector('#' + id);
   let token = 0;
-  function money(n){ n = Math.round((Number(n)||0) * 100) / 100; return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); }
+  function money(n){ n = Math.round((Number(n)||0) * 100) / 100; return '$' + n.toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits:2}); }
   function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
   function setPill(id, text){
     const el = $(id);
