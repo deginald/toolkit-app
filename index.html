@@ -1335,7 +1335,7 @@
           <button type="button" class="btn btn-primary" id="btn-shome-grad">See how it works</button>
         </div>
         <div class="shome-grid2" id="shome-tiles">
-          <button type="button" class="shome-tile" data-shome-go="coach"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5c2-1 5-1.3 8 0v11c-3-1.3-6-1-8 0v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 6.5c-2-1-5-1.3-8 0v11c3-1.3 6-1 8 0v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><div><strong>Refresher</strong><span>Practice a cut</span></div></button>
+          <button type="button" class="shome-tile" data-shome-go="coach"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5c2-1 5-1.3 8 0v11c-3-1.3-6-1-8 0v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 6.5c-2-1-5-1.3-8 0v11c3-1.3 6-1 8 0v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><div><strong>Refresher</strong><span>Practice a skill</span></div></button>
           <button type="button" class="shome-tile" data-shome-go="consult"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 15H10l-4 3.5V15a2.5 2.5 0 0 1-1.5-2.3v-6.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><div><strong>Consult</strong><span>Practice a talk</span></div></button>
           <button type="button" class="shome-tile" data-shome-go="ledger"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div><strong>Ledger</strong><span id="shome-ledger-sub">Rate your skills</span></div></button>
           <button type="button" class="shome-tile" data-shome-go="jobs"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8" stroke="currentColor" stroke-width="1.6"/></svg><div><strong>Jobs</strong><span>Who's hiring</span></div></button>
@@ -2367,7 +2367,7 @@
               <div id="loy-tiers-list" style="display:flex; flex-direction:column; gap:8px;"></div>
               <div class="card" style="gap:10px;">
                 <div class="field"><label>Visits needed</label><div class="input-row"><input id="loy-tier-visits" type="number" min="1" step="1" placeholder="e.g. 10"></div></div>
-                <div class="field"><label>Reward</label><div class="input-row"><input id="loy-tier-reward" type="text" placeholder="e.g. Free haircut"></div></div>
+                <div class="field"><label>Reward</label><div class="input-row"><input id="loy-tier-reward" type="text" placeholder="e.g. Free service"></div></div>
                 <button class="btn btn-outline" id="btn-loy-add-tier" type="button">Add tier</button>
               </div>
               <button class="btn btn-primary" id="btn-loy-save" type="button">Save reward tiers</button>
@@ -2647,7 +2647,7 @@
 
             <!-- Not part of a shop: create one, or respond to an invite -->
             <div id="shop-none-section" style="display:none; flex-direction:column; gap:16px;">
-              <p class="screen-sub" style="margin:0;">You're not part of a shop yet. Create one to manage multiple barbers under one account, or accept an invite below if a shop owner has sent you one.</p>
+              <p class="screen-sub" style="margin:0;">You're not part of a shop yet. Create one to manage multiple pros under one account, or accept an invite below if a shop owner has sent you one.</p>
 
               <div id="shop-invites-section" style="display:none; flex-direction:column; gap:8px;">
                 <p class="eyebrow-mini">Pending invites for you</p>
@@ -2666,7 +2666,7 @@
                 <div class="field">
                   <label>Shop code</label>
                   <div class="input-row"><input id="shop-create-code" type="text" placeholder="e.g. fresh-cuts"></div>
-                  <p class="foot-note-small">A short, unique code for your shop -- it's just how the app tells shops apart, barbers won't see it.</p>
+                  <p class="foot-note-small">A short, unique code for your shop -- it's just how the app tells shops apart, your team won't see it.</p>
                 </div>
                 <button class="btn btn-primary" id="btn-shop-create" type="button">Create shop</button>
                 <p class="screen-sub" id="shop-create-status" style="margin:0;">&nbsp;</p>
@@ -2682,13 +2682,13 @@
               </div>
               <div class="biz-group">
                 <button type="button" class="biz-row" data-shop-open="team"><span class="t"><b>Team</b><span id="shop-hub-team-sub">Just you so far</span></span><span class="biz-pill good" id="shop-hub-team-pill" hidden></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                <button type="button" class="biz-row" data-shop-open="invite"><span class="t"><b>Invite a barber</b><span id="shop-hub-invite-sub">Add someone by their booking code</span></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" class="biz-row" data-shop-open="invite"><span class="t"><b>Invite a pro</b><span id="shop-hub-invite-sub">Add someone by their booking code</span></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button type="button" class="biz-row" data-shop-open="rent"><span class="t"><b>Rent &amp; commission</b><span id="shop-hub-rent-sub">What your team owes you</span></span><span class="biz-pill" id="shop-hub-rent-pill" hidden></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button type="button" class="biz-row" data-shop-open="costs"><span class="t"><b>Costs</b><span id="shop-hub-costs-sub">Rent, utilities, inventory, repairs</span></span><span class="biz-pill" id="shop-hub-costs-pill" hidden></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button type="button" class="biz-row" data-shop-open="pl"><span class="t"><b>Profit &amp; loss</b><span id="shop-hub-pl-sub">Income, costs and what's left</span></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button type="button" class="biz-row" data-shop-open="records"><span class="t"><b>Shop records</b><span id="shop-hub-records-sub">CSV and print</span></span><svg class="biz-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               </div>
-              <p class="foot-note-small" style="margin:0;">Your barbers' own clients, bookings and consults stay private to them. You only see the team list and what you've logged here.</p>
+              <p class="foot-note-small" style="margin:0;">Your team's own clients, bookings and consults stay private to them. You only see the team list and what you've logged here.</p>
               </div>
               <div id="shop-sub-team" style="display:none; flex-direction:column; gap:12px;">
                 <button type="button" class="link-btn" data-shop-back style="padding:0 0 4px; align-self:flex-start; font-size:13px;">&larr; Shop</button>
@@ -2701,7 +2701,7 @@
               <div id="shop-sub-invite" style="display:none; flex-direction:column; gap:12px;">
                 <button type="button" class="link-btn" data-shop-back style="padding:0 0 4px; align-self:flex-start; font-size:13px;">&larr; Shop</button>
               <div style="border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:10px;">
-                <p class="eyebrow-mini">Invite a barber</p>
+                <p class="eyebrow-mini">Invite a pro</p>
                 <p class="screen-sub" style="margin:0;">Enter the public booking code they already use to sign in -- they'll see your invite next time they open the Shop tab, and nothing changes for them until they accept it.</p>
                 <div class="input-row"><input id="shop-invite-code" type="text" placeholder="Their public booking code"></div>
                 <button class="btn btn-outline" id="btn-shop-invite-send" type="button">Send invite</button>
@@ -3176,7 +3176,7 @@
                     <button type="button" data-pos="booth_rent" aria-pressed="false">Booth rent</button>
                   </div>
                 </div>
-                <div class="field"><label for="jobs-hiring-desc">About the job <span style="text-transform:none; font-weight:600;">(optional)</span></label><div class="input-row"><textarea id="jobs-hiring-desc" rows="3" maxlength="140" placeholder="e.g. Busy four-chair shop. Licensed barber who can fade."></textarea></div><p class="foot-note-small" style="margin-top:4px;">140 characters or less is plenty.</p></div>
+                <div class="field"><label for="jobs-hiring-desc">About the job <span style="text-transform:none; font-weight:600;">(optional)</span></label><div class="input-row"><textarea id="jobs-hiring-desc" rows="3" maxlength="140" placeholder="e.g. Busy four-chair shop. Looking for a licensed pro."></textarea></div><p class="foot-note-small" style="margin-top:4px;">140 characters or less is plenty.</p></div>
               </div>
               <button class="btn btn-primary" id="btn-jobs-save-hiring" type="button">Save Hiring listing</button>
               <button class="btn btn-outline" id="btn-jobs-hiring-preview" type="button">Preview listing</button>
@@ -3494,7 +3494,7 @@
           <button class="btn btn-primary" id="btn-subscribe-pro" type="button">Start Vono Pro free trial</button>
           <div class="card" style="gap:6px;">
             <strong>Vono Studio ($30/month)</strong>
-            <span class="screen-sub" style="margin:0;">Everything in Pro, plus shop management for a team of stylists or barbers.</span>
+            <span class="screen-sub" style="margin:0;">Everything in Pro, plus shop management for a team of pros.</span>
           </div>
           <button class="btn btn-primary" id="btn-subscribe-studio" type="button">Start Vono Studio free trial</button>
           <p class="foot-note-small" id="account-plan-offer-note">&nbsp;</p>
@@ -5066,7 +5066,7 @@ function showTab(name){
   });
   root.querySelector('#btn-shome-share').addEventListener('click', async ()=>{
     const url = 'https://vonoapp.com';
-    const text = 'Vono is free for every barbering and cosmetology student. Track your hours, practice, and build your skills.';
+    const text = 'Vono is free for every beauty and wellness student. Track your hours, practice, and build your skills.';
     try{
       if (navigator.share){ await navigator.share({ title: 'Vono', text, url }); return; }
     }catch(e){ if (e && e.name === 'AbortError') return; }
@@ -9603,7 +9603,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     openInviteSheet({
       title: 'Invite a new client',
       intro: 'Text them your booking link. They can book, and start their own Vono Passport.',
-      message: "Hi! It's " + (who || 'your barber') + ". You can book with me and keep your appointments in one place on Vono: " + bookingUrl(),
+      message: "Hi! It's " + (who || 'your pro') + ". You can book with me and keep your appointments in one place on Vono: " + bookingUrl(),
       phoneLabel: 'Their phone number',
       onSent: bkMarkShared
     });
@@ -11374,7 +11374,7 @@ async function saveAppointmentChange(id, core, extras){
     const tiers = sortedTiers();
     list.innerHTML = tiers.length
       ? tiers.map(t=> `<div class="detail-row"><span>${t.visits} visits: ${t.reward}</span><button type="button" class="link-btn" data-remove-tier="${t.id}">Remove</button></div>`).join('')
-      : '<p class="screen-sub" style="margin:0;">No reward tiers yet. Add one below, e.g. 10 visits for a free haircut.</p>';
+      : '<p class="screen-sub" style="margin:0;">No reward tiers yet. Add one below, e.g. 10 visits for a free service.</p>';
   }
   root.querySelector('#loy-tiers-list').addEventListener('click', e=>{
     const id = e.target.dataset.removeTier;
@@ -12742,8 +12742,8 @@ async function saveAppointmentChange(id, core, extras){
       const who = ((profile && profile.name) || '').trim();
       openInviteSheet({
         title: 'Text ' + first + ' the app',
-        intro: 'Sends their passport code, so they can open their hair history and photos.',
-        message: 'Hi ' + first + ", it's " + (who || 'your barber') + '. Your Vono Passport keeps your hair history and photos in one place. Your code is ' + c.code + '. Open it here: ' + AHC_CANONICAL_APP_URL + 'passport.html',
+        intro: 'Sends their passport code, so they can open their visit history and photos.',
+        message: 'Hi ' + first + ", it's " + (who || 'your pro') + '. Your Vono Passport keeps your visit history and photos in one place. Your code is ' + c.code + '. Open it here: ' + AHC_CANONICAL_APP_URL + 'passport.html',
         phoneLabel: first + "'s phone number"
       });
       return;
@@ -13759,7 +13759,7 @@ async function saveAppointmentChange(id, core, extras){
     const statusEl = root.querySelector('#shop-invite-status');
     const codeInput = root.querySelector('#shop-invite-code');
     const targetCode = sanitizeCode(codeInput.value);
-    if (!targetCode){ statusEl.textContent = "Enter the barber's booking code first."; return; }
+    if (!targetCode){ statusEl.textContent = "Enter the pro's booking code first."; return; }
     if (targetCode === profileCode){ statusEl.textContent = "That's your own code."; return; }
     if (!dbAvailable){ statusEl.textContent = "Live saving isn't connected right now."; return; }
     statusEl.textContent = 'Looking that code up…';
@@ -14822,7 +14822,7 @@ async function saveAppointmentChange(id, core, extras){
       else if (s.state === 'none'){ $('bh-shop-sub').textContent = 'Create or join a shop'; setPill('bh-shop-pill', ''); }
       else {
         $('bh-shop-sub').textContent = s.name || 'Your shop';
-        setPill('bh-shop-pill', s.state === 'owner' && s.staff ? plural(s.staff, 'barber', 'barbers') : '');
+        setPill('bh-shop-pill', s.state === 'owner' && s.staff ? plural(s.staff, 'pro', 'pros') : '');
       }
     });
   };

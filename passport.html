@@ -333,12 +333,12 @@
       <div class="field">
         <label>Personal code</label>
         <div class="input-row"><input id="auth-code" type="text" placeholder="e.g. jordan4821" autocomplete="off" required><button type="button" class="link-btn" id="auth-code-random" style="flex:none; padding:6px 0 6px 8px;">Random digits</button></div>
-        <p class="foot-note-small" id="auth-code-hint" style="margin:0;">Your first name plus four digits you'll remember, like the last 4 of your phone. Give this code to any barber or stylist and they can pull up your visits. We never ask for or store your phone number.</p>
+        <p class="foot-note-small" id="auth-code-hint" style="margin:0;">Your first name plus four digits you'll remember, like the last 4 of your phone. Give this code to any pro and they can pull up your visits. We never ask for or store your phone number.</p>
       </div>
       <div class="field" id="auth-email-field">
         <label>Email</label>
         <div class="input-row"><input id="auth-email" type="email" placeholder="e.g. jordan@email.com" autocomplete="email" required></div>
-        <p class="foot-note-small">Lets you get your code back if you lose it. Never shown to your barber.</p>
+        <p class="foot-note-small">Lets you get your code back if you lose it. Never shown to your pro.</p>
       </div>
       <button class="btn btn-primary" type="submit" id="auth-submit-btn">Create my passport</button>
       <p class="foot-note-small" id="auth-tos-note" style="text-align:center;">By creating a passport, you agree to our <a href="terms.html" target="_blank" style="color:var(--brass);">Terms of Service</a> and <a href="privacy.html" target="_blank" style="color:var(--brass);">Privacy Policy</a>.</p>
@@ -381,7 +381,7 @@
       </div>
     </header>
     <div id="notif-nudge-banner" class="banner action" hidden>
-      <span>Turn on notifications so you don't miss a message from your barber.</span>
+      <span>Turn on notifications so you don't miss a message from your pro.</span>
       <span style="display:flex; gap:14px; flex:none;">
         <button type="button" class="link-btn" id="btn-notif-nudge-open">Turn on</button>
         <button type="button" class="link-btn" id="btn-notif-nudge-dismiss">Dismiss</button>
@@ -467,7 +467,7 @@
           <span class="cc-label">Your code</span>
           <div id="qr-holder"></div>
           <span class="cc-code" id="home-code">&nbsp;</span>
-          <span class="cc-hint">Show this to your barber or stylist at your next visit</span>
+          <span class="cc-hint">Show this to your pro at your next visit</span>
         </div>
 
         <div id="find-pro-section" style="display:flex; flex-direction:column; gap:10px;">
@@ -609,12 +609,12 @@
             <div class="field">
               <label for="account-name">Name</label>
               <div class="input-row"><input id="account-name" type="text" placeholder="e.g. Jordan Smith" autocomplete="name"></div>
-              <p class="foot-note-small" style="margin:4px 0 0;">How your name shows to your barber.</p>
+              <p class="foot-note-small" style="margin:4px 0 0;">How your name shows to your pro.</p>
             </div>
             <div class="field">
               <label for="account-email">Recovery email</label>
               <div class="input-row"><input id="account-email" type="email" placeholder="e.g. jordan@email.com" autocomplete="email"></div>
-              <p class="foot-note-small" style="margin:4px 0 0;">If you ever lose your code, we'll email it here. Never shown to your barber.</p>
+              <p class="foot-note-small" style="margin:4px 0 0;">If you ever lose your code, we'll email it here. Never shown to your pro.</p>
             </div>
             <button class="btn btn-primary" id="btn-save-profile" type="button">Save changes</button>
             <button class="btn btn-primary" id="btn-save-name" type="button" hidden>Save name</button>
@@ -678,7 +678,7 @@
           <p class="ac-glabel">Before and after photos</p>
           <div class="ac-card">
             <label class="ac-sw" for="account-photo-consent-record">
-              <span class="ac-sw-t"><b>Save them to my Vono Passport</b><span>Your barber can add before/after photos to your visits.</span></span>
+              <span class="ac-sw-t"><b>Save them to my Vono Passport</b><span>Your pro can add before/after photos to your visits.</span></span>
               <input type="checkbox" class="ac-switch" id="account-photo-consent-record">
             </label>
             <div class="ac-hr"></div>
@@ -1480,7 +1480,7 @@ function renderHome(){
   document.getElementById('btn-open-visits').style.display = viewedViaSharedCode ? 'none' : 'flex';
   const visits = sortedVisits();
   if (visits.length === 0){
-    holder.innerHTML = '<div class="empty-note">No visits yet. Share your code with your barber or stylist and it\'ll show up here after your next appointment.</div>';
+    holder.innerHTML = '<div class="empty-note">No visits yet. Share your code with your pro and it\'ll show up here after your next appointment.</div>';
     return;
   }
   holder.innerHTML = '';
@@ -1543,7 +1543,7 @@ function uniqueBarbers(){
   const order = [];
   sortedVisits().forEach(v=>{
     if (v.barberCode && !seen[v.barberCode]){
-      seen[v.barberCode] = { code: v.barberCode, name: v.barberName || 'your barber' };
+      seen[v.barberCode] = { code: v.barberCode, name: v.barberName || 'your pro' };
       order.push(v.barberCode);
     }
   });
@@ -1826,7 +1826,7 @@ function renderUpcoming(list){
           <button type="button" class="btn btn-danger" style="flex:1;" data-cancel-appt="${a.id}">Cancel</button>
         </div>
         ${canChangeAppt(a) ? '' : `<p class="cs-locked">It's within ${CLIENT_CHANGE_CUTOFF_HOURS} hours of your appointment, so it can't be changed here. Send ${a.barber_name} a quick note below.</p>`}
-        <button type="button" class="link-btn" data-text-toggle="${a.id}" style="align-self:flex-start; padding:0;">Notify your barber</button>
+        <button type="button" class="link-btn" data-text-toggle="${a.id}" style="align-self:flex-start; padding:0;">Notify your pro</button>
         <div data-msg-panel="${a.id}" style="display:none; flex-direction:column; gap:6px; margin-top:2px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--paper);">
           <p class="screen-sub" style="margin:0;">Send a quick notification to ${a.barber_name} about this appointment.</p>
           ${msgButtons}
@@ -1915,7 +1915,7 @@ function renderUpcoming(list){
           } else if (data && data.ok){
             if (statusEl) statusEl.textContent = 'Sent.';
           } else if (data && data.reason === 'not_subscribed'){
-            if (statusEl) statusEl.textContent = "Your barber hasn't turned on notifications yet, so this can't be sent.";
+            if (statusEl) statusEl.textContent = "Your pro hasn't turned on notifications yet, so this can't be sent.";
           } else if (data && data.reason === 'messaging_locked'){
             if (statusEl) statusEl.textContent = "This professional's plan doesn't include messaging right now.";
           } else {
